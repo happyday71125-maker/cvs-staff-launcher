@@ -23,12 +23,12 @@ jobs:
           python3 - << 'PYEOF'
           from pathlib import Path
           DST = Path(".")
-          gradle_path = DST / "app" / "build.gradle"
-          gradle_txt = gradle_path.read_text(encoding="utf-8")
-          if "versionCode 4" in gradle_txt:
+          if "versionCode 4" in (DST / "app" / "build.gradle").read_text(encoding="utf-8"):
               print("Already at v1.3.0")
               raise SystemExit(0)
 
+          gradle_path = DST / "app" / "build.gradle"
+          gradle_txt = gradle_path.read_text(encoding="utf-8")
           assert "versionCode 3" in gradle_txt and 'versionName "1.2.0"' in gradle_txt
           gradle_txt = gradle_txt.replace("versionCode 3", "versionCode 4").replace('versionName "1.2.0"', 'versionName "1.3.0"')
           gradle_path.write_text(gradle_txt, encoding="utf-8")
@@ -36,132 +36,96 @@ jobs:
           kt_path = DST / "app" / "src" / "main" / "java" / "com" / "cvs" / "stafflauncher" / "MainActivity.kt"
           kt_txt = kt_path.read_text(encoding="utf-8")
 
-          old_read_photo = '''        @JavascriptInterface
-        fun readLocalPhotoBase64(localUri: String): String {
-            return try {
-                val path = Uri.parse(localUri).path ?: return ""
-                val file = File(path)
-                val rootPath = File(filesDir, "task_photos").canonicalPath
-                if (!file.exists() || !file.canonicalPath.startsWith(rootPath)) return ""
-                "data:image/jpeg;base64," + Base64.encodeToString(file.readBytes(), Base64.NO_WRAP)
-            } catch (_: Exception) {
-                ""
-            }
-        }'''
+          old_read_photo = (
+              "        @JavascriptInterface\n"
+              "        fun readLocalPhotoBase64(localUri: String): String {\n"
+              "            return try {\n"
+              "                val path = Uri.parse(localUri).path ?: return \"\"\n"
+              "                val file = File(path)\n"
+              "                val rootPath = File(filesDir, \"task_photos\").canonicalPath\n"
+              "                if (!file.exists() || !file.canonicalPath.startsWith(rootPath)) return \"\"\n"
+              "                \"data:image/jpeg;base64,\" + Base64.encodeToString(file.readBytes(), Base64.NO_WRAP)\n"
+              "            } catch (_: Exception) {\n"
+              "                \"\"\n"
+              "            }\n"
+              "        }"
+          )
 
-          new_read_and_cleanup = '''        @JavascriptInterface
-        fun readLocalPhotoBase64(localUri: String): String {
-            return try {
-                val path = Uri.parse(localUri).path ?: return ""
-                val file = File(path)
-                val rootPath = File(filesDir, "task_photos").canonicalPath
-                if (!file.exists() || !file.canonicalPath.startsWith(rootPath)) return ""
-                "data:image/jpeg;base64," + Base64.encodeToString(file.readBytes(), Base64.NO_WRAP)
-            } catch (_: Exception) {
-                ""
-            }
-        }
-
-        @JavascriptInterface
-        fun getLocalPhotoStats(daysThreshold: Int): String {
-            return try {
-                val dir = File(filesDir, "task_photos")
-                if (!dir.exists() || !dir.isDirectory) {
-                    return JSONObject()
-                        .put("count", 0)
-                        .put("totalBytes", 0L)
-                        .put("olderCount", 0)
-                        .toString()
-                }
-                val cutoff = System.currentTimeMillis() - (daysThreshold.coerceAtLeast(1).toLong() * 86_400_000L)
-                var count = 0
-                var totalBytes = 0L
-                var olderCount = 0
-                dir.listFiles()?.forEach { file ->
-                    if (file.isFile) {
-                        count++
-                        totalBytes += file.length()
-                        if (file.lastModified() < cutoff) {
-                            olderCount++
-                        }
-                    }
-                }
-                JSONObject()
-                    .put("count", count)
-                    .put("totalBytes", totalBytes)
-                    .put("olderCount", olderCount)
-                    .toString()
-            } catch (_: Exception) {
-                """{"count":0,"totalBytes":0,"olderCount":0}"""
-            }
-        }
-
-        @JavascriptInterface
-        fun cleanupOldLocalPhotos(daysThreshold: Int, protectedUrisJson: String): String {
-            return try {
-                val dir = File(filesDir, "task_photos")
-                if (!dir.exists() || !dir.isDirectory) {
-                    return JSONObject()
-                        .put("deletedCount", 0)
-                        .put("freedBytes", 0L)
-                        .put("remainingCount", 0)
-                        .put("remainingBytes", 0L)
-                        .put("deletedUris", JSONArray())
-                        .toString()
-                }
-                val rootPath = dir.canonicalPath
-                val protectedPaths = HashSet<String>()
-                try {
-                    val arr = JSONArray(protectedUrisJson)
-                    for (i in 0 until arr.length()) {
-                        val rawUri = arr.optString(i, "")
-                        val path = Uri.parse(rawUri).path
-                        if (!path.isNullOrBlank()) {
-                            protectedPaths.add(File(path).canonicalPath)
-                        }
-                    }
-                } catch (_: Exception) {
-                }
-
-                val cutoff = System.currentTimeMillis() - (daysThreshold.coerceAtLeast(1).toLong() * 86_400_000L)
-                var deletedCount = 0
-                var freedBytes = 0L
-                var remainingCount = 0
-                var remainingBytes = 0L
-                val deletedUris = JSONArray()
-
-                dir.listFiles()?.forEach { file ->
-                    if (file.isFile) {
-                        val cPath = file.canonicalPath
-                        val isProtected = protectedPaths.contains(cPath)
-                        if (cPath.startsWith(rootPath) && !isProtected && file.lastModified() < cutoff) {
-                            val size = file.length()
-                            val uriStr = Uri.fromFile(file).toString()
-                            if (file.delete()) {
-                                deletedCount++
-                                freedBytes += size
-                                deletedUris.put(uriStr)
-                            } else {
-                                remainingCount++
-                                remainingBytes += size
-                            }
-                        } else {
-                            remainingCount++
-                            remainingBytes += file.length()
-                        }
-                    }
-                }
-                JSONObject()
-                    .put("deletedCount", deletedCount)
-                    .put("freedBytes", freedBytes)
-                    .put("remainingCount", remainingCount)
-                    .put("remainingBytes", remainingBytes)
-                    .put("deletedUris", deletedUris)
-                    .toString()
-            } catch (_: Exception) {
-                """{"deletedCount":0,"freedBytes":0,"remainingCount":0,"remainingBytes":0,"deletedUris":[]}"""
-            }
-        }'''
+          new_read_and_cleanup = old_read_photo + (
+              "\n\n"
+              "        @JavascriptInterface\n"
+              "        fun getLocalPhotoStats(daysThreshold: Int): String {\n"
+              "            return try {\n"
+              "                val dir = File(filesDir, \"task_photos\")\n"
+              "                if (!dir.exists() || !dir.isDirectory) {\n"
+              "                    return JSONObject().put(\"count\", 0).put(\"totalBytes\", 0L).put(\"olderCount\", 0).toString()\n"
+              "                }\n"
+              "                val cutoff = System.currentTimeMillis() - (daysThreshold.coerceAtLeast(1).toLong() * 86_400_000L)\n"
+              "                var count = 0\n"
+              "                var totalBytes = 0L\n"
+              "                var olderCount = 0\n"
+              "                dir.listFiles()?.forEach { file ->\n"
+              "                    if (file.isFile) {\n"
+              "                        count++\n"
+              "                        totalBytes += file.length()\n"
+              "                        if (file.lastModified() < cutoff) olderCount++\n"
+              "                    }\n"
+              "                }\n"
+              "                JSONObject().put(\"count\", count).put(\"totalBytes\", totalBytes).put(\"olderCount\", olderCount).toString()\n"
+              "            } catch (_: Exception) {\n"
+              "                \"{\\\"count\\\":0,\\\"totalBytes\\\":0,\\\"olderCount\\\":0}\"\n"
+              "            }\n"
+              "        }\n\n"
+              "        @JavascriptInterface\n"
+              "        fun cleanupOldLocalPhotos(daysThreshold: Int, protectedUrisJson: String): String {\n"
+              "            return try {\n"
+              "                val dir = File(filesDir, \"task_photos\")\n"
+              "                if (!dir.exists() || !dir.isDirectory) {\n"
+              "                    return JSONObject().put(\"deletedCount\", 0).put(\"freedBytes\", 0L).put(\"remainingCount\", 0).put(\"remainingBytes\", 0L).put(\"deletedUris\", JSONArray()).toString()\n"
+              "                }\n"
+              "                val rootPath = dir.canonicalPath\n"
+              "                val protectedPaths = HashSet<String>()\n"
+              "                try {\n"
+              "                    val arr = JSONArray(protectedUrisJson)\n"
+              "                    for (i in 0 until arr.length()) {\n"
+              "                        val rawUri = arr.optString(i, \"\")\n"
+              "                        val path = Uri.parse(rawUri).path\n"
+              "                        if (!path.isNullOrBlank()) protectedPaths.add(File(path).canonicalPath)\n"
+              "                    }\n"
+              "                } catch (_: Exception) {}\n"
+              "                val cutoff = System.currentTimeMillis() - (daysThreshold.coerceAtLeast(1).toLong() * 86_400_000L)\n"
+              "                var deletedCount = 0\n"
+              "                var freedBytes = 0L\n"
+              "                var remainingCount = 0\n"
+              "                var remainingBytes = 0L\n"
+              "                val deletedUris = JSONArray()\n"
+              "                dir.listFiles()?.forEach { file ->\n"
+              "                    if (file.isFile) {\n"
+              "                        val cPath = file.canonicalPath\n"
+              "                        val isProtected = protectedPaths.contains(cPath)\n"
+              "                        if (cPath.startsWith(rootPath) && !isProtected && file.lastModified() < cutoff) {\n"
+              "                            val size = file.length()\n"
+              "                            val uriStr = Uri.fromFile(file).toString()\n"
+              "                            if (file.delete()) {\n"
+              "                                deletedCount++\n"
+              "                                freedBytes += size\n"
+              "                                deletedUris.put(uriStr)\n"
+              "                            } else {\n"
+              "                                remainingCount++\n"
+              "                                remainingBytes += size\n"
+              "                            }\n"
+              "                        } else {\n"
+              "                            remainingCount++\n"
+              "                            remainingBytes += file.length()\n"
+              "                        }\n"
+              "                    }\n"
+              "                }\n"
+              "                JSONObject().put(\"deletedCount\", deletedCount).put(\"freedBytes\", freedBytes).put(\"remainingCount\", remainingCount).put(\"remainingBytes\", remainingBytes).put(\"deletedUris\", deletedUris).toString()\n"
+              "            } catch (_: Exception) {\n"
+              "                \"{\\\"deletedCount\\\":0,\\\"freedBytes\\\":0,\\\"remainingCount\\\":0,\\\"remainingBytes\\\":0,\\\"deletedUris\\\":[]}\"\n"
+              "            }\n"
+              "        }"
+          )
 
           assert old_read_photo in kt_txt
           kt_txt = kt_txt.replace(old_read_photo, new_read_and_cleanup).replace('"1.2.0 (Build 3)"', '"1.3.0 (Build 4)"')
@@ -170,293 +134,216 @@ jobs:
           html_path = DST / "app" / "src" / "main" / "assets" / "www" / "index.html"
           html_txt = html_path.read_text(encoding="utf-8")
 
-          old_sync_html = '''  <div class="card" id="syncAdminDeviceCard" style="display:none;">
-    <h3 style="margin-top:0;">🔐 홈 런처 &amp; 기기 관리 (관리자 전용)</h3>'''
-          new_sync_html = '''  <div class="card">
-    <h3 style="margin-top:0;">⏱️ 10분 자동 동기화 설정</h3>
-    <label style="display:flex;align-items:center;gap:8px;margin-top:0;font-size:14.5px;color:var(--text);">
-      <input type="checkbox" id="autoSyncToggle" style="width:20px;height:20px;" onchange="toggleAutoSyncSetting()" />
-      <span>10분마다 구글 드라이브 · 시트 자동 동기화 (ON / OFF)</span>
-    </label>
-    <p id="autoSyncInfoMsg" style="font-size:13px;color:var(--muted);margin:8px 0 0;">
-      자동 동기화 상태를 불러오는 중...
-    </p>
-  </div>
-  <div class="card">
-    <h3 style="margin-top:0;">🧹 로컬 사진 저장소 관리 (30일 자동 정리)</h3>
-    <label style="display:flex;align-items:center;gap:8px;margin-top:0;font-size:14.5px;color:var(--text);">
-      <input type="checkbox" id="autoCleanupToggle" style="width:20px;height:20px;" onchange="toggleAutoCleanupSetting()" />
-      <span>드라이브 백업 완료된 30일 경과 로컬 사진 자동 정리</span>
-    </label>
-    <p id="localPhotoStatsMsg" style="font-size:13px;color:var(--muted);margin:8px 0 10px;">
-      저장소 사용량을 확인하는 중...
-    </p>
-    <button class="btn btn-outline" style="width:100%;" onclick="runLocalPhotoCleanup(true)">🧹 백업 완료된 30일 경과 사진 지금 정리</button>
-  </div>
-  <div class="card" id="syncAdminDeviceCard" style="display:none;">
-    <h3 style="margin-top:0;">🔐 홈 런처 &amp; 기기 관리 (관리자 전용)</h3>'''
+          old_sync_html = '  <div class="card" id="syncAdminDeviceCard" style="display:none;">\n    <h3 style="margin-top:0;">🔐 홈 런처 &amp; 기기 관리 (관리자 전용)</h3>'
+          new_sync_html = (
+              '  <div class="card">\n'
+              '    <h3 style="margin-top:0;">⏱️ 10분 자동 동기화 설정</h3>\n'
+              '    <label style="display:flex;align-items:center;gap:8px;margin-top:0;font-size:14.5px;color:var(--text);">\n'
+              '      <input type="checkbox" id="autoSyncToggle" style="width:20px;height:20px;" onchange="toggleAutoSyncSetting()" />\n'
+              '      <span>10분마다 구글 드라이브 · 시트 자동 동기화 (ON / OFF)</span>\n'
+              '    </label>\n'
+              '    <p id="autoSyncInfoMsg" style="font-size:13px;color:var(--muted);margin:8px 0 0;">자동 동기화 상태를 불러오는 중...</p>\n'
+              '  </div>\n'
+              '  <div class="card">\n'
+              '    <h3 style="margin-top:0;">🧹 로컬 사진 저장소 관리 (30일 자동 정리)</h3>\n'
+              '    <label style="display:flex;align-items:center;gap:8px;margin-top:0;font-size:14.5px;color:var(--text);">\n'
+              '      <input type="checkbox" id="autoCleanupToggle" style="width:20px;height:20px;" onchange="toggleAutoCleanupSetting()" />\n'
+              '      <span>드라이브 백업 완료된 30일 경과 로컬 사진 자동 정리</span>\n'
+              '    </label>\n'
+              '    <p id="localPhotoStatsMsg" style="font-size:13px;color:var(--muted);margin:8px 0 10px;">저장소 사용량을 확인하는 중...</p>\n'
+              '    <button class="btn btn-outline" style="width:100%;" onclick="runLocalPhotoCleanup(true)">🧹 백업 완료된 30일 경과 사진 지금 정리</button>\n'
+              '  </div>\n'
+              + old_sync_html
+          )
           assert old_sync_html in html_txt
           html_txt = html_txt.replace(old_sync_html, new_sync_html)
 
-          old_settings = '''  settings: {
-    baseCash: 150000,
-    ttsMaster: true,
-    ttsVolume: 85,
-    ttsRepeat: 1,
-    quietEnabled: false,
-    quietStart: "00:00",
-    quietEnd: "06:00"
-  },'''
-          new_settings = '''  settings: {
-    baseCash: 150000,
-    ttsMaster: true,
-    ttsVolume: 85,
-    ttsRepeat: 1,
-    quietEnabled: false,
-    quietStart: "00:00",
-    quietEnd: "06:00",
-    autoSyncEnabled: true,
-    autoSyncIntervalMin: 10,
-    autoCleanupEnabled: true,
-    autoCleanupDays: 30,
-    lastAutoCleanupDate: ""
-  },'''
+          old_settings = '    quietEnd: "06:00"\n  },'
+          new_settings = '    quietEnd: "06:00",\n    autoSyncEnabled: true,\n    autoSyncIntervalMin: 10,\n    autoCleanupEnabled: true,\n    autoCleanupDays: 30,\n    lastAutoCleanupDate: ""\n  },'
           assert old_settings in html_txt
           html_txt = html_txt.replace(old_settings, new_settings)
 
-          old_globals = '''let lastAutoSyncMs = 0;
-let shelfPhotoTargetInputId = "newSImg";'''
-          new_globals = '''let lastAutoSyncMs = 0;
-let lastAutoSyncLabel = "";
-let autoSyncTimerId = null;
-let shelfPhotoTargetInputId = "newSImg";'''
+          old_globals = 'let lastAutoSyncMs = 0;\nlet shelfPhotoTargetInputId = "newSImg";'
+          new_globals = 'let lastAutoSyncMs = 0;\nlet lastAutoSyncLabel = "";\nlet autoSyncTimerId = null;\nlet shelfPhotoTargetInputId = "newSImg";'
           assert old_globals in html_txt
           html_txt = html_txt.replace(old_globals, new_globals)
 
-          old_render_sync = '''function renderSyncScreen() {
-  document.getElementById("gasUrlInput").value = DB.gasUrl || "";
-  const ver = (window.AndroidBridge && window.AndroidBridge.getAppVersion) ? window.AndroidBridge.getAppVersion() : "Web Preview 1.2.0";
-  document.getElementById("appVersionInfo").textContent = `앱 버전: ${ver} | 로컬 스키마: v${SCHEMA_VERSION} | 패키지: com.cvs.stafflauncher`;
-  document.getElementById("syncAdminDeviceCard").style.display = isAdmin() ? "block" : "none";
-}'''
-          new_render_sync = '''function formatBytes(bytes) {
-  const b = Number(bytes) || 0;
-  if (b < 1024) return b + " B";
-  if (b < 1024 * 1024) return (b / 1024).toFixed(1) + " KB";
-  return (b / (1024 * 1024)).toFixed(2) + " MB";
-}
-
-function getProtectedLocalPhotoUris() {
-  const protectedUris = [];
-  (DB.checklistLogs || []).forEach(l => {
-    const backedUp = l.photoUrl && String(l.photoUrl).startsWith("http") && !l.pendingDriveUpload;
-    if (l.localPhotoUri && !backedUp) {
-      protectedUris.push(l.localPhotoUri);
-    }
-  });
-  (DB.shelves || []).forEach(s => {
-    const backedUp = s.imageUrl && String(s.imageUrl).startsWith("http");
-    if (s.localImageUri && !backedUp) {
-      protectedUris.push(s.localImageUri);
-    }
-  });
-  return protectedUris;
-}
-
-function renderSyncScreen() {
-  const st = DB.settings || DEFAULT_DB.settings;
-  document.getElementById("gasUrlInput").value = DB.gasUrl || "";
-  const ver = (window.AndroidBridge && window.AndroidBridge.getAppVersion) ? window.AndroidBridge.getAppVersion() : "Web Preview 1.3.0";
-  document.getElementById("appVersionInfo").textContent = `앱 버전: ${ver} | 로컬 스키마: v${SCHEMA_VERSION} | 패키지: com.cvs.stafflauncher`;
-  document.getElementById("syncAdminDeviceCard").style.display = isAdmin() ? "block" : "none";
-
-  const autoSyncOn = st.autoSyncEnabled !== false;
-  const intervalMin = Number(st.autoSyncIntervalMin) || 10;
-  const syncToggleEl = document.getElementById("autoSyncToggle");
-  if (syncToggleEl) syncToggleEl.checked = autoSyncOn;
-  const syncInfoEl = document.getElementById("autoSyncInfoMsg");
-  if (syncInfoEl) {
-    const lastTxt = lastAutoSyncLabel ? ` · 최근 동기화: ${lastAutoSyncLabel}` : "";
-    syncInfoEl.textContent = autoSyncOn
-      ? `✅ ON 상태: ${intervalMin}분마다 자동으로 시트와 사진을 동기화합니다.${lastTxt}`
-      : `⏸️ OFF 상태: 자동 동기화가 꺼져 있으며 수동 버튼으로만 동기화합니다.${lastTxt}`;
-  }
-
-  const cleanupOn = st.autoCleanupEnabled !== false;
-  const days = Number(st.autoCleanupDays) || 30;
-  const cleanupToggleEl = document.getElementById("autoCleanupToggle");
-  if (cleanupToggleEl) cleanupToggleEl.checked = cleanupOn;
-
-  const statsEl = document.getElementById("localPhotoStatsMsg");
-  if (statsEl) {
-    const protectedCount = getProtectedLocalPhotoUris().length;
-    if (window.AndroidBridge && window.AndroidBridge.getLocalPhotoStats) {
-      try {
-        const stats = JSON.parse(window.AndroidBridge.getLocalPhotoStats(days) || "{}");
-        statsEl.textContent = `기기 저장 사진: ${stats.count || 0}장 (${formatBytes(stats.totalBytes || 0)}) · ${days}일 경과: ${stats.olderCount || 0}장 · 드라이브 미백업 보호: ${protectedCount}장`;
-      } catch (e) {
-        statsEl.textContent = `기기 저장소 상태 확인 중 · 드라이브 미백업 보호: ${protectedCount}장`;
-      }
-    } else {
-      statsEl.textContent = `안드로이드 앱 환경에서 로컬 사진 용량과 ${days}일 경과 자동 정리가 동작합니다. (미백업 보호: ${protectedCount}장)`;
-    }
-  }
-}
-
-function toggleAutoSyncSetting() {
-  const checked = Boolean(document.getElementById("autoSyncToggle").checked);
-  DB.settings.autoSyncEnabled = checked;
-  DB.settings.autoSyncIntervalMin = 10;
-  saveDB();
-  restartAutoSyncTimer();
-  renderSyncScreen();
-  notify(checked ? "10분 자동 동기화가 켜졌습니다." : "자동 동기화가 꺼졌습니다.");
-}
-
-function toggleAutoCleanupSetting() {
-  const checked = Boolean(document.getElementById("autoCleanupToggle").checked);
-  DB.settings.autoCleanupEnabled = checked;
-  DB.settings.autoCleanupDays = 30;
-  saveDB();
-  renderSyncScreen();
-  notify(checked ? "30일 경과 백업 사진 자동 정리가 켜졌습니다." : "로컬 사진 자동 정리가 꺼졌습니다.");
-}
-
-function runLocalPhotoCleanup(manual) {
-  const st = DB.settings || DEFAULT_DB.settings;
-  const days = Number(st.autoCleanupDays) || 30;
-  if (!manual && st.autoCleanupEnabled === false) return;
-  const today = todayStr();
-  if (!manual && st.lastAutoCleanupDate === today) return;
-
-  if (!window.AndroidBridge || !window.AndroidBridge.cleanupOldLocalPhotos) {
-    if (manual) notify("안드로이드 기기에서만 로컬 사진 파일 정리가 실행됩니다.");
-    return;
-  }
-
-  try {
-    const protectedUris = getProtectedLocalPhotoUris();
-    const raw = window.AndroidBridge.cleanupOldLocalPhotos(days, JSON.stringify(protectedUris));
-    const res = JSON.parse(raw || "{}");
-    const deletedSet = new Set(Array.isArray(res.deletedUris) ? res.deletedUris : []);
-    if (deletedSet.size > 0) {
-      DB.checklistLogs.forEach(l => {
-        if (l.localPhotoUri && deletedSet.has(l.localPhotoUri)) {
-          l.localPhotoUri = "";
-        }
-      });
-      DB.shelves.forEach(s => {
-        if (s.localImageUri && deletedSet.has(s.localImageUri)) {
-          s.localImageUri = "";
-        }
-      });
-    }
-    DB.settings.lastAutoCleanupDate = today;
-    saveDB();
-    if (currentScreen === "sync") renderSyncScreen();
-    if (manual) {
-      if ((res.deletedCount || 0) > 0) {
-        notify(`백업 완료된 ${days}일 경과 사진 ${res.deletedCount}장 정리 완료 (${formatBytes(res.freedBytes || 0)} 확보)`);
-      } else {
-        notify(`정리할 ${days}일 경과 백업 완료 사진이 없습니다. (미백업 사진은 안전하게 보호됨)`);
-      }
-    }
-  } catch (e) {
-    if (manual) notify("로컬 사진 정리 중 오류가 발생했습니다.");
-  }
-}
-
-function restartAutoSyncTimer() {
-  if (autoSyncTimerId) {
-    clearInterval(autoSyncTimerId);
-    autoSyncTimerId = null;
-  }
-  const st = DB.settings || DEFAULT_DB.settings;
-  if (st.autoSyncEnabled === false) return;
-  const intervalMs = Math.max(1, Number(st.autoSyncIntervalMin) || 10) * 60 * 1000;
-  autoSyncTimerId = setInterval(function() {
-    triggerBackgroundAutoSync(false, "timer");
-  }, intervalMs);
-}'''
+          old_render_sync = (
+              'function renderSyncScreen() {\n'
+              '  document.getElementById("gasUrlInput").value = DB.gasUrl || "";\n'
+              '  const ver = (window.AndroidBridge && window.AndroidBridge.getAppVersion) ? window.AndroidBridge.getAppVersion() : "Web Preview 1.2.0";\n'
+              '  document.getElementById("appVersionInfo").textContent = `앱 버전: ${ver} | 로컬 스키마: v${SCHEMA_VERSION} | 패키지: com.cvs.stafflauncher`;\n'
+              '  document.getElementById("syncAdminDeviceCard").style.display = isAdmin() ? "block" : "none";\n'
+              '}'
+          )
+          new_render_sync = (
+              'function formatBytes(bytes) {\n'
+              '  const b = Number(bytes) || 0;\n'
+              '  if (b < 1024) return b + " B";\n'
+              '  if (b < 1024 * 1024) return (b / 1024).toFixed(1) + " KB";\n'
+              '  return (b / (1024 * 1024)).toFixed(2) + " MB";\n'
+              '}\n'
+              'function getProtectedLocalPhotoUris() {\n'
+              '  const protectedUris = [];\n'
+              '  (DB.checklistLogs || []).forEach(l => {\n'
+              '    const backedUp = l.photoUrl && String(l.photoUrl).startsWith("http") && !l.pendingDriveUpload;\n'
+              '    if (l.localPhotoUri && !backedUp) protectedUris.push(l.localPhotoUri);\n'
+              '  });\n'
+              '  (DB.shelves || []).forEach(s => {\n'
+              '    const backedUp = s.imageUrl && String(s.imageUrl).startsWith("http");\n'
+              '    if (s.localImageUri && !backedUp) protectedUris.push(s.localImageUri);\n'
+              '  });\n'
+              '  return protectedUris;\n'
+              '}\n'
+              'function renderSyncScreen() {\n'
+              '  const st = DB.settings || DEFAULT_DB.settings;\n'
+              '  document.getElementById("gasUrlInput").value = DB.gasUrl || "";\n'
+              '  const ver = (window.AndroidBridge && window.AndroidBridge.getAppVersion) ? window.AndroidBridge.getAppVersion() : "Web Preview 1.3.0";\n'
+              '  document.getElementById("appVersionInfo").textContent = `앱 버전: ${ver} | 로컬 스키마: v${SCHEMA_VERSION} | 패키지: com.cvs.stafflauncher`;\n'
+              '  document.getElementById("syncAdminDeviceCard").style.display = isAdmin() ? "block" : "none";\n'
+              '  const autoSyncOn = st.autoSyncEnabled !== false;\n'
+              '  const intervalMin = Number(st.autoSyncIntervalMin) || 10;\n'
+              '  const syncToggleEl = document.getElementById("autoSyncToggle");\n'
+              '  if (syncToggleEl) syncToggleEl.checked = autoSyncOn;\n'
+              '  const syncInfoEl = document.getElementById("autoSyncInfoMsg");\n'
+              '  if (syncInfoEl) {\n'
+              '    const lastTxt = lastAutoSyncLabel ? ` · 최근 동기화: ${lastAutoSyncLabel}` : "";\n'
+              '    syncInfoEl.textContent = autoSyncOn ? `✅ ON 상태: ${intervalMin}분마다 자동으로 시트와 사진을 동기화합니다.${lastTxt}` : `⏸️ OFF 상태: 자동 동기화가 꺼져 있으며 수동 버튼으로만 동기화합니다.${lastTxt}`;\n'
+              '  }\n'
+              '  const cleanupOn = st.autoCleanupEnabled !== false;\n'
+              '  const days = Number(st.autoCleanupDays) || 30;\n'
+              '  const cleanupToggleEl = document.getElementById("autoCleanupToggle");\n'
+              '  if (cleanupToggleEl) cleanupToggleEl.checked = cleanupOn;\n'
+              '  const statsEl = document.getElementById("localPhotoStatsMsg");\n'
+              '  if (statsEl) {\n'
+              '    const protectedCount = getProtectedLocalPhotoUris().length;\n'
+              '    if (window.AndroidBridge && window.AndroidBridge.getLocalPhotoStats) {\n'
+              '      try {\n'
+              '        const stats = JSON.parse(window.AndroidBridge.getLocalPhotoStats(days) || "{}");\n'
+              '        statsEl.textContent = `기기 저장 사진: ${stats.count || 0}장 (${formatBytes(stats.totalBytes || 0)}) · ${days}일 경과: ${stats.olderCount || 0}장 · 드라이브 미백업 보호: ${protectedCount}장`;\n'
+              '      } catch (e) { statsEl.textContent = `기기 저장소 상태 확인 중 · 드라이브 미백업 보호: ${protectedCount}장`; }\n'
+              '    } else {\n'
+              '      statsEl.textContent = `안드로이드 앱 환경에서 로컬 사진 용량과 ${days}일 경과 자동 정리가 동작합니다. (미백업 보호: ${protectedCount}장)`;\n'
+              '    }\n'
+              '  }\n'
+              '}\n'
+              'function toggleAutoSyncSetting() {\n'
+              '  const checked = Boolean(document.getElementById("autoSyncToggle").checked);\n'
+              '  DB.settings.autoSyncEnabled = checked;\n'
+              '  DB.settings.autoSyncIntervalMin = 10;\n'
+              '  saveDB(); restartAutoSyncTimer(); renderSyncScreen();\n'
+              '  notify(checked ? "10분 자동 동기화가 켜졌습니다." : "자동 동기화가 꺼졌습니다.");\n'
+              '}\n'
+              'function toggleAutoCleanupSetting() {\n'
+              '  const checked = Boolean(document.getElementById("autoCleanupToggle").checked);\n'
+              '  DB.settings.autoCleanupEnabled = checked;\n'
+              '  DB.settings.autoCleanupDays = 30;\n'
+              '  saveDB(); renderSyncScreen();\n'
+              '  notify(checked ? "30일 경과 백업 사진 자동 정리가 켜졌습니다." : "로컬 사진 자동 정리가 꺼졌습니다.");\n'
+              '}\n'
+              'function runLocalPhotoCleanup(manual) {\n'
+              '  const st = DB.settings || DEFAULT_DB.settings;\n'
+              '  const days = Number(st.autoCleanupDays) || 30;\n'
+              '  if (!manual && st.autoCleanupEnabled === false) return;\n'
+              '  const today = todayStr();\n'
+              '  if (!manual && st.lastAutoCleanupDate === today) return;\n'
+              '  if (!window.AndroidBridge || !window.AndroidBridge.cleanupOldLocalPhotos) {\n'
+              '    if (manual) notify("안드로이드 기기에서만 로컬 사진 파일 정리가 실행됩니다.");\n'
+              '    return;\n'
+              '  }\n'
+              '  try {\n'
+              '    const raw = window.AndroidBridge.cleanupOldLocalPhotos(days, JSON.stringify(getProtectedLocalPhotoUris()));\n'
+              '    const res = JSON.parse(raw || "{}");\n'
+              '    const deletedSet = new Set(Array.isArray(res.deletedUris) ? res.deletedUris : []);\n'
+              '    if (deletedSet.size > 0) {\n'
+              '      DB.checklistLogs.forEach(l => { if (l.localPhotoUri && deletedSet.has(l.localPhotoUri)) l.localPhotoUri = ""; });\n'
+              '      DB.shelves.forEach(s => { if (s.localImageUri && deletedSet.has(s.localImageUri)) s.localImageUri = ""; });\n'
+              '    }\n'
+              '    DB.settings.lastAutoCleanupDate = today;\n'
+              '    saveDB();\n'
+              '    if (currentScreen === "sync") renderSyncScreen();\n'
+              '    if (manual) {\n'
+              '      if ((res.deletedCount || 0) > 0) notify(`백업 완료된 ${days}일 경과 사진 ${res.deletedCount}장 정리 완료 (${formatBytes(res.freedBytes || 0)} 확보)`);\n'
+              '      else notify(`정리할 ${days}일 경과 백업 완료 사진이 없습니다. (미백업 사진은 안전하게 보호됨)`);\n'
+              '    }\n'
+              '  } catch (e) { if (manual) notify("로컬 사진 정리 중 오류가 발생했습니다."); }\n'
+              '}\n'
+              'function restartAutoSyncTimer() {\n'
+              '  if (autoSyncTimerId) { clearInterval(autoSyncTimerId); autoSyncTimerId = null; }\n'
+              '  const st = DB.settings || DEFAULT_DB.settings;\n'
+              '  if (st.autoSyncEnabled === false) return;\n'
+              '  const intervalMs = Math.max(1, Number(st.autoSyncIntervalMin) || 10) * 60 * 1000;\n'
+              '  autoSyncTimerId = setInterval(function() { triggerBackgroundAutoSync(false, "timer"); }, intervalMs);\n'
+              '}'
+          )
           assert old_render_sync in html_txt
           html_txt = html_txt.replace(old_render_sync, new_render_sync)
 
-          old_pull_tail = '''    lastAutoSyncMs = Date.now();
-    if (!silent && msgEl) {
-      msgEl.textContent = "✅ 시트 최신 데이터 반영 완료: " + new Date().toLocaleString("ko-KR");
-      notify("구글 시트 동기화 완료!");
-    }
-  } catch (e) {
-    if (!silent && msgEl) {
-      msgEl.textContent = "❌ 불러오기 실패: Apps Script 배포 권한(모든 사용자)과 URL을 확인해 주세요.";
-    }
-  }
-}
-
-function triggerBackgroundAutoSync(force) {
-  if (!DB.gasUrl) return;
-  if (!force && Date.now() - lastAutoSyncMs < 90000) return;
-  pullAllFromGoogle(true);
-}'''
-          new_pull_tail = '''    lastAutoSyncMs = Date.now();
-    lastAutoSyncLabel = new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-    runLocalPhotoCleanup(false);
-    if (currentScreen === "sync") renderSyncScreen();
-    if (!silent && msgEl) {
-      msgEl.textContent = "✅ 시트 최신 데이터 반영 완료: " + new Date().toLocaleString("ko-KR");
-      notify("구글 시트 동기화 완료!");
-    }
-  } catch (e) {
-    if (!silent && msgEl) {
-      msgEl.textContent = "❌ 불러오기 실패: Apps Script 배포 권한(모든 사용자)과 URL을 확인해 주세요.";
-    }
-  }
-}
-
-function triggerBackgroundAutoSync(force, reason) {
-  if (!DB.gasUrl) return;
-  const st = DB.settings || DEFAULT_DB.settings;
-  if (!force && st.autoSyncEnabled === false) return;
-  const minGap = reason === "timer" ? 60000 : 120000;
-  if (!force && Date.now() - lastAutoSyncMs < minGap) return;
-  pullAllFromGoogle(true);
-}'''
+          old_pull_tail = (
+              '    lastAutoSyncMs = Date.now();\n'
+              '    if (!silent && msgEl) {\n'
+              '      msgEl.textContent = "✅ 시트 최신 데이터 반영 완료: " + new Date().toLocaleString("ko-KR");\n'
+              '      notify("구글 시트 동기화 완료!");\n'
+              '    }\n'
+              '  } catch (e) {\n'
+              '    if (!silent && msgEl) {\n'
+              '      msgEl.textContent = "❌ 불러오기 실패: Apps Script 배포 권한(모든 사용자)과 URL을 확인해 주세요.";\n'
+              '    }\n'
+              '  }\n'
+              '}\n\n'
+              'function triggerBackgroundAutoSync(force) {\n'
+              '  if (!DB.gasUrl) return;\n'
+              '  if (!force && Date.now() - lastAutoSyncMs < 90000) return;\n'
+              '  pullAllFromGoogle(true);\n'
+              '}'
+          )
+          new_pull_tail = (
+              '    lastAutoSyncMs = Date.now();\n'
+              '    lastAutoSyncLabel = new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });\n'
+              '    runLocalPhotoCleanup(false);\n'
+              '    if (currentScreen === "sync") renderSyncScreen();\n'
+              '    if (!silent && msgEl) {\n'
+              '      msgEl.textContent = "✅ 시트 최신 데이터 반영 완료: " + new Date().toLocaleString("ko-KR");\n'
+              '      notify("구글 시트 동기화 완료!");\n'
+              '    }\n'
+              '  } catch (e) {\n'
+              '    if (!silent && msgEl) {\n'
+              '      msgEl.textContent = "❌ 불러오기 실패: Apps Script 배포 권한(모든 사용자)과 URL을 확인해 주세요.";\n'
+              '    }\n'
+              '  }\n'
+              '}\n\n'
+              'function triggerBackgroundAutoSync(force, reason) {\n'
+              '  if (!DB.gasUrl) return;\n'
+              '  const st = DB.settings || DEFAULT_DB.settings;\n'
+              '  if (!force && st.autoSyncEnabled === false) return;\n'
+              '  const minGap = reason === "timer" ? 60000 : 120000;\n'
+              '  if (!force && Date.now() - lastAutoSyncMs < minGap) return;\n'
+              '  pullAllFromGoogle(true);\n'
+              '}'
+          )
           assert old_pull_tail in html_txt
           html_txt = html_txt.replace(old_pull_tail, new_pull_tail)
 
-          old_init_block = '''// 앱 초기 구동 및 주기적 자동 동기화
-setInterval(updateClockAndAlarm, 10000);
-setInterval(refreshDeviceHud, 30000);
-setInterval(function() { triggerBackgroundAutoSync(false); }, 300000);
-
-updateClockAndAlarm();
-refreshAdminVisibility();
-updateHomeBadges();
-registerNativeAlarms();
-triggerBackgroundAutoSync(true);
-openLoginModal();'''
-          new_init_block = '''// 앱 초기 구동 및 10분 주기 자동 동기화 (ON/OFF 연동)
-setInterval(updateClockAndAlarm, 10000);
-setInterval(refreshDeviceHud, 30000);
-restartAutoSyncTimer();
-
-updateClockAndAlarm();
-refreshAdminVisibility();
-updateHomeBadges();
-registerNativeAlarms();
-runLocalPhotoCleanup(false);
-if ((DB.settings || DEFAULT_DB.settings).autoSyncEnabled !== false) {
-  triggerBackgroundAutoSync(true, "init");
-}
-openLoginModal();'''
+          old_init_block = (
+              'setInterval(function() { triggerBackgroundAutoSync(false); }, 300000);\n\n'
+              'updateClockAndAlarm();\n'
+              'refreshAdminVisibility();\n'
+              'updateHomeBadges();\n'
+              'registerNativeAlarms();\n'
+              'triggerBackgroundAutoSync(true);'
+          )
+          new_init_block = (
+              'restartAutoSyncTimer();\n\n'
+              'updateClockAndAlarm();\n'
+              'refreshAdminVisibility();\n'
+              'updateHomeBadges();\n'
+              'registerNativeAlarms();\n'
+              'runLocalPhotoCleanup(false);\n'
+              'if ((DB.settings || DEFAULT_DB.settings).autoSyncEnabled !== false) triggerBackgroundAutoSync(true, "init");'
+          )
           assert old_init_block in html_txt
           html_txt = html_txt.replace(old_init_block, new_init_block)
-
-          old_resume = '  triggerBackgroundAutoSync();'
-          new_resume = '  triggerBackgroundAutoSync(false, "resume");'
-          assert old_resume in html_txt
-          html_txt = html_txt.replace(old_resume, new_resume, 1)
-
+          html_txt = html_txt.replace('  triggerBackgroundAutoSync();', '  triggerBackgroundAutoSync(false, "resume");', 1)
           html_path.write_text(html_txt, encoding="utf-8")
 
           for rel in ["GITHUB_WORKFLOW_BACKUP_build-apk.yml", "README.md"]:
@@ -466,7 +353,6 @@ openLoginModal();'''
                   t = t.replace("CvsStaffLauncher-APK-v1.2.0", "CvsStaffLauncher-APK-v1.3.0")
                   t = t.replace("v1.2.0", "v1.3.0").replace("versionCode 3", "versionCode 4")
                   p.write_text(t, encoding="utf-8")
-
           print("Updated source files to v1.3.0")
           PYEOF
           git config user.name "github-actions[bot]"
