@@ -426,6 +426,80 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun getLocalPhotoStats(daysThreshold: Int): String {
+            return try {
+                val dir = File(filesDir, "task_photos")
+                if (!dir.exists() || !dir.isDirectory) {
+                    return JSONObject().put("count", 0).put("totalBytes", 0L).put("olderCount", 0).toString()
+                }
+                val cutoff = System.currentTimeMillis() - (daysThreshold.coerceAtLeast(1).toLong() * 86_400_000L)
+                var count = 0
+                var totalBytes = 0L
+                var olderCount = 0
+                dir.listFiles()?.forEach { file ->
+                    if (file.isFile) {
+                        count++
+                        totalBytes += file.length()
+                        if (file.lastModified() < cutoff) olderCount++
+                    }
+                }
+                JSONObject().put("count", count).put("totalBytes", totalBytes).put("olderCount", olderCount).toString()
+            } catch (_: Exception) {
+                "{\"count\":0,\"totalBytes\":0,\"olderCount\":0}"
+            }
+        }
+
+        @JavascriptInterface
+        fun cleanupOldLocalPhotos(daysThreshold: Int, protectedUrisJson: String): String {
+            return try {
+                val dir = File(filesDir, "task_photos")
+                if (!dir.exists() || !dir.isDirectory) {
+                    return JSONObject().put("deletedCount", 0).put("freedBytes", 0L).put("remainingCount", 0).put("remainingBytes", 0L).put("deletedUris", JSONArray()).toString()
+                }
+                val rootPath = dir.canonicalPath
+                val protectedPaths = HashSet<String>()
+                try {
+                    val arr = JSONArray(protectedUrisJson)
+                    for (i in 0 until arr.length()) {
+                        val rawUri = arr.optString(i, "")
+                        val path = Uri.parse(rawUri).path
+                        if (!path.isNullOrBlank()) protectedPaths.add(File(path).canonicalPath)
+                    }
+                } catch (_: Exception) {}
+                val cutoff = System.currentTimeMillis() - (daysThreshold.coerceAtLeast(1).toLong() * 86_400_000L)
+                var deletedCount = 0
+                var freedBytes = 0L
+                var remainingCount = 0
+                var remainingBytes = 0L
+                val deletedUris = JSONArray()
+                dir.listFiles()?.forEach { file ->
+                    if (file.isFile) {
+                        val cPath = file.canonicalPath
+                        val isProtected = protectedPaths.contains(cPath)
+                        if (cPath.startsWith(rootPath) && !isProtected && file.lastModified() < cutoff) {
+                            val size = file.length()
+                            val uriStr = Uri.fromFile(file).toString()
+                            if (file.delete()) {
+                                deletedCount++
+                                freedBytes += size
+                                deletedUris.put(uriStr)
+                            } else {
+                                remainingCount++
+                                remainingBytes += size
+                            }
+                        } else {
+                            remainingCount++
+                            remainingBytes += file.length()
+                        }
+                    }
+                }
+                JSONObject().put("deletedCount", deletedCount).put("freedBytes", freedBytes).put("remainingCount", remainingCount).put("remainingBytes", remainingBytes).put("deletedUris", deletedUris).toString()
+            } catch (_: Exception) {
+                "{\"deletedCount\":0,\"freedBytes\":0,\"remainingCount\":0,\"remainingBytes\":0,\"deletedUris\":[]}"
+            }
+        }
+
+        @JavascriptInterface
         fun showToast(msg: String) {
             runOnUiThread {
                 Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
@@ -449,7 +523,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 "${pInfo.versionName} (Build $code)"
             } catch (_: Exception) {
-                "1.2.0 (Build 3)"
+                "1.3.0 (Build 4)"
             }
         }
 
