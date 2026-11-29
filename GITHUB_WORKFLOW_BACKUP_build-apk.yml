@@ -1,0 +1,47 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle (No Wrapper Required)
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
+          cache-read-only: false
+
+      - name: Verify Fixed Keystore Exists
+        run: |
+          if [ ! -f app/debug.keystore ]; then
+            echo "ERROR: app/debug.keystore is missing! Updates would fail signature check."
+            exit 1
+          fi
+          keytool -list -keystore app/debug.keystore -storepass android -alias androiddebugkey
+          echo "Fixed debug.keystore verified."
+
+      - name: Build Debug APK
+        run: gradle assembleDebug --stacktrace
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CvsStaffLauncher-APK-v1.2.0
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 30

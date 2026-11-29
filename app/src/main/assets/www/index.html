@@ -11,6 +11,7 @@
     --primary-light: #2E7D32;
     --accent: #F57C00;
     --danger: #C62828;
+    --info: #0277BD;
     --bg: #EEF2F5;
     --card: #FFFFFF;
     --text: #111827;
@@ -22,7 +23,7 @@
   body {
     margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
     background: var(--bg); color: var(--text); min-height: 100vh;
-    padding-bottom: calc(var(--dock-height) + 14px);
+    padding-bottom: calc(var(--dock-height) + 16px);
   }
 
   /* 상단 홈 런처 HUD 상태바 */
@@ -32,22 +33,16 @@
     color: #fff; padding: 12px 14px 10px;
     box-shadow: 0 3px 10px rgba(0,0,0,0.2);
   }
-  .hud-top {
-    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
-  }
+  .hud-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
   .hud-clock-wrap { display: flex; align-items: baseline; gap: 8px; }
   .hud-clock { font-size: 28px; font-weight: 900; letter-spacing: -0.5px; line-height: 1; }
-  .hud-date { font-size: 13px; opacity: 0.9; font-weight: 600; }
+  .hud-date { font-size: 13px; opacity: 0.92; font-weight: 600; }
   .hud-sys {
     display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700;
     background: rgba(0,0,0,0.22); padding: 4px 8px; border-radius: 999px;
   }
-  .topbar-row {
-    display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px;
-  }
-  .user-pill {
-    display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-weight: 700; font-size: 15px;
-  }
+  .topbar-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; }
+  .user-pill { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; font-weight: 700; font-size: 15px; }
   .badge {
     display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800;
     background: rgba(255,255,255,0.22); color: #fff;
@@ -55,6 +50,8 @@
   .badge-warn { background: #FFB300; color: #111; }
   .badge-live { background: #22C55E; color: #052E16; }
   .badge-danger { background: var(--danger); color: #fff; }
+  .badge-info { background: #E0F2FE; color: #0369A1; }
+  .badge-ok { background: #DCFCE7; color: #166534; }
   .btn-sm {
     border: none; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 800;
     background: rgba(255,255,255,0.22); color: #fff; cursor: pointer; white-space: nowrap;
@@ -65,13 +62,13 @@
     padding: 7px 10px; font-size: 13px; display: flex; justify-content: space-between; align-items: center;
     cursor: pointer; gap: 8px;
   }
-  .launcher-setup-banner {
+  .notice-strip {
     margin: 10px 14px 0; max-width: 820px; background: #FFF7ED; border: 1.5px solid #FB923C;
     border-radius: 12px; padding: 10px 12px; display: none;
     align-items: center; justify-content: space-between; gap: 10px; font-size: 13px;
   }
   @media (min-width: 848px) {
-    .launcher-setup-banner { margin: 10px auto 0; }
+    .notice-strip { margin: 10px auto 0; }
   }
 
   /* 화면 전환 컨테이너 */
@@ -81,43 +78,40 @@
   /* 홈 런처 타일 그리드 */
   .section-label {
     font-size: 13px; font-weight: 800; color: var(--muted);
-    margin: 6px 2px 8px; display: flex; justify-content: space-between; align-items: center;
+    margin: 4px 2px 8px; display: flex; justify-content: space-between; align-items: center;
   }
-  .launcher-grid {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px;
-  }
+  .launcher-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
   @media (min-width: 640px) {
-    .launcher-grid { grid-template-columns: repeat(4, 1fr); }
+    .launcher-grid { grid-template-columns: repeat(3, 1fr); }
   }
   .tile {
-    position: relative;
-    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-    padding: 18px 10px; text-align: center; cursor: pointer;
+    position: relative; background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 16px 10px; text-align: center; cursor: pointer;
     box-shadow: 0 2px 6px rgba(15,23,42,0.06); transition: transform 0.08s;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 116px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 110px;
   }
   .tile:active { transform: scale(0.97); background: #ECFDF5; }
-  .tile-icon { font-size: 32px; margin-bottom: 6px; }
+  .tile-icon { font-size: 30px; margin-bottom: 5px; }
   .tile-title { font-size: 15px; font-weight: 800; color: var(--text); }
   .tile-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
   .tile-admin { border: 2px dashed var(--primary-light); background: #F1F8E9; }
   .tile-badge {
     position: absolute; top: 8px; right: 8px;
-    background: var(--danger); color: #fff; font-size: 11px; font-weight: 800;
+    background: var(--danger); color: #fff; font-size: 10.5px; font-weight: 800;
     padding: 2px 7px; border-radius: 999px; display: none;
   }
   .tile-badge.ok { background: var(--primary-light); }
 
-  /* 홈 화면 즐겨찾기 외부 앱 바 */
+  /* 관리자 전용 외부 앱 바 */
   .pinned-card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-    padding: 12px; margin-top: 14px; box-shadow: 0 1px 4px rgba(15,23,42,0.05);
+    background: var(--card); border: 1.5px dashed var(--primary-light); border-radius: 16px;
+    padding: 12px; margin-top: 14px; display: none;
   }
-  .pinned-grid {
+  .pinned-grid, .drawer-grid {
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 8px;
   }
   @media (min-width: 640px) {
-    .pinned-grid { grid-template-columns: repeat(6, 1fr); }
+    .pinned-grid, .drawer-grid { grid-template-columns: repeat(6, 1fr); }
   }
   .app-item {
     display: flex; flex-direction: column; align-items: center; gap: 5px;
@@ -125,14 +119,10 @@
     background: #F8FAFC; border: 1px solid transparent;
   }
   .app-item:active { background: #E2E8F0; transform: scale(0.96); }
-  .app-icon {
-    width: 46px; height: 46px; border-radius: 12px; object-fit: contain;
-    background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.12);
-  }
+  .app-icon { width: 44px; height: 44px; border-radius: 11px; object-fit: contain; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
   .app-icon-fallback {
-    width: 46px; height: 46px; border-radius: 12px; background: var(--primary-light);
-    color: #fff; display: flex; align-items: center; justify-content: center;
-    font-size: 20px; font-weight: 900;
+    width: 44px; height: 44px; border-radius: 11px; background: var(--primary-light);
+    color: #fff; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 900;
   }
   .app-label {
     font-size: 11.5px; font-weight: 700; text-align: center; color: var(--text);
@@ -144,30 +134,34 @@
     text-align: center; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.18); padding: 0;
   }
 
-  /* 하단 고정 홈 런처 독(Dock) */
+  /* 하단 고정 홈 런처 독 */
   .launcher-dock {
     position: fixed; bottom: 0; left: 0; right: 0; height: var(--dock-height); z-index: 60;
     background: rgba(255,255,255,0.96); backdrop-filter: blur(8px);
     border-top: 1px solid var(--border); box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
-    display: flex; justify-content: space-around; align-items: center; padding: 4px 8px;
+    display: flex; justify-content: space-around; align-items: center; padding: 4px 6px;
   }
   .dock-btn {
     border: none; background: transparent; color: var(--muted); cursor: pointer;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 2px; font-size: 11px; font-weight: 800; padding: 6px 12px; border-radius: 12px; min-width: 68px;
+    gap: 2px; font-size: 11px; font-weight: 800; padding: 6px 10px; border-radius: 12px; min-width: 60px;
   }
-  .dock-btn .dock-ico { font-size: 22px; line-height: 1; }
+  .dock-btn .dock-ico { font-size: 21px; line-height: 1; }
   .dock-btn.active { color: var(--primary); background: #ECFDF5; }
 
   /* 공통 컴포넌트 */
-  .page-header {
-    display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px;
-  }
+  .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
   .page-title { font-size: 19px; font-weight: 800; margin: 0; }
   .btn {
     border: none; border-radius: 10px; padding: 10px 14px; font-size: 14px; font-weight: 700;
     cursor: pointer; background: var(--primary); color: #fff;
   }
+  .btn-xs {
+    border: 1px solid var(--border); border-radius: 8px; padding: 5px 9px; font-size: 12px; font-weight: 700;
+    cursor: pointer; background: #fff; color: #374151; white-space: nowrap;
+  }
+  .btn-xs.danger { color: var(--danger); border-color: #FECACA; background: #FEF2F2; }
+  .btn-xs.primary { color: var(--primary); border-color: #BBF7D0; background: #F0FDF4; }
   .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
   .btn-accent { background: var(--accent); color: #fff; }
   .btn-danger { background: var(--danger); color: #fff; }
@@ -175,6 +169,10 @@
   .card {
     background: var(--card); border: 1px solid var(--border); border-radius: 14px;
     padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .admin-bar {
+    background: #F1F8E9; border: 1.5px dashed var(--primary-light); border-radius: 12px;
+    padding: 9px 12px; margin-bottom: 12px; display: none; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
   }
   .input, select, textarea {
     width: 100%; padding: 10px 12px; border: 1.5px solid #D1D5DB; border-radius: 10px;
@@ -199,41 +197,45 @@
   .progress-wrap { background: #E2E8F0; border-radius: 999px; height: 10px; overflow: hidden; margin-top: 6px; }
   .progress-bar { background: var(--primary-light); height: 100%; width: 0%; transition: width 0.25s; }
 
-  /* 독서대(전자책) 고대비 스타일 */
+  /* 큰 글씨 근무 규칙 뷰어 */
   .reader-box {
     background: #FFFFFF; color: #000000; border: 2px solid #111111; border-radius: 12px;
-    padding: 20px; min-height: 320px; line-height: 1.75;
+    padding: 20px; min-height: 300px; line-height: 1.75;
   }
   .reader-title { font-size: 21px; font-weight: 900; border-bottom: 2px solid #111; padding-bottom: 10px; margin-bottom: 14px; }
   .reader-body { white-space: pre-wrap; font-size: 19px; font-weight: 500; }
 
   /* 테이블 */
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { border: 1px solid #D1D5DB; padding: 8px 6px; text-align: center; }
-  th { background: #F3F4F6; font-weight: 800; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { border: 1px solid #D1D5DB; padding: 7px 5px; text-align: center; }
+  th { background: #F3F4F6; font-weight: 800; white-space: nowrap; }
+
+  /* 시재 계산기 그리드 */
+  .cash-row {
+    display: grid; grid-template-columns: 82px 1fr 96px; gap: 8px; align-items: center;
+    padding: 6px 0; border-bottom: 1px solid #F1F5F9;
+  }
+  .cash-row input { margin: 0; padding: 8px 10px; text-align: right; font-weight: 800; }
+  .cash-sub { text-align: right; font-size: 13px; font-weight: 800; color: #1F2937; }
 
   /* 사진 미리보기 */
   .thumb { width: 100%; max-height: 220px; object-fit: contain; border-radius: 10px; background: #111; margin-top: 8px; }
 
-  /* 앱 서랍 그리드 */
-  .drawer-grid {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
-  }
-  @media (min-width: 640px) {
-    .drawer-grid { grid-template-columns: repeat(6, 1fr); }
-  }
-
-  /* 로그인 모달 */
+  /* 모달 */
   .modal-bg {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 100;
-    display: none; align-items: center; justify-content: center; padding: 16px;
+    position: fixed; inset: 0; background: rgba(0,0,0,0.62); z-index: 100;
+    display: none; align-items: center; justify-content: center; padding: 14px;
   }
   .modal-bg.open { display: flex; }
-  .modal { background: #fff; border-radius: 16px; padding: 20px; width: 100%; max-width: 380px; }
+  .modal {
+    background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 440px;
+    max-height: 88vh; overflow-y: auto;
+  }
 
   /* 인쇄 전용 스타일 */
   @media print {
-    .topbar, .launcher-dock, .launcher-setup-banner, .no-print { display: none !important; }
+    .topbar, .launcher-dock, .notice-strip, .no-print, .admin-only-col { display: none !important; }
     body { background: #fff; padding-bottom: 0; }
     .screen { display: none !important; }
     #screen-records { display: block !important; padding: 0; }
@@ -259,7 +261,7 @@
   <div class="topbar-row">
     <div class="user-pill">
       <span id="topUserName">미로그인</span>
-      <span id="topUserShift" class="badge">근무조</span>
+      <span id="topUserShift" class="badge">-</span>
       <span id="topWorkState" class="badge">미출근</span>
       <span id="topSyncBadge" class="badge">로컬모드</span>
     </div>
@@ -267,23 +269,32 @@
   </div>
   <div class="alarm-banner" onclick="go('checklist')">
     <span id="nextAlarmText">다음 필수 업무 계산 중...</span>
-    <span style="font-weight:800;white-space:nowrap;">체크 이동 ›</span>
+    <span style="font-weight:800;white-space:nowrap;">업무 보기 ›</span>
   </div>
 </header>
 
-<!-- 기본 홈 런처 미지정 시 원터치 설정 배너 -->
-<div id="launcherSetupBanner" class="launcher-setup-banner">
+<!-- 관리자 전용: 기본 홈 런처 미지정 안내 배너 -->
+<div id="launcherSetupBanner" class="notice-strip">
   <div>
-    <strong>🏠 기본 홈 런처로 설정하세요</strong><br />
-    <span style="color:#9A3412;">홈 버튼을 눌러도 항상 편의점 근무 런처로 돌아옵니다.</span>
+    <strong>🏠 기본 홈 런처로 설정하세요 (관리자 전용)</strong><br />
+    <span style="color:#9A3412;">홈 버튼을 눌러도 항상 편의점 근무 런처로 복귀합니다.</span>
   </div>
-  <button class="btn btn-accent" style="padding:8px 12px;font-size:13px;white-space:nowrap;" onclick="openHomeLauncherSettings()">홈 앱 설정</button>
+  <button class="btn btn-accent" style="padding:8px 12px;font-size:12.5px;white-space:nowrap;" onclick="openHomeLauncherSettings()">홈 앱 설정</button>
+</div>
+
+<!-- 관리자 전용: 초기 비밀번호(0000) 보안 변경 권고 배너 -->
+<div id="defaultPinBanner" class="notice-strip" style="background:#FEF2F2;border-color:#F87171;">
+  <div>
+    <strong style="color:#991B1B;">🔐 초기 관리자 PIN(0000)을 사용 중입니다</strong><br />
+    <span style="color:#B91C1C;">보안을 위해 관리자 비밀번호를 변경해 주세요.</span>
+  </div>
+  <button class="btn btn-danger" style="padding:8px 12px;font-size:12.5px;white-space:nowrap;" onclick="openUserEditor('u_admin')">PIN 변경</button>
 </div>
 
 <!-- 0. 홈 런처 메인 화면 -->
 <main id="screen-home" class="screen active">
   <div class="section-label">
-    <span>매장 업무 런처</span>
+    <span>매장 업무 홈 런처</span>
     <span id="homeLauncherModeTag"></span>
   </div>
   <div class="launcher-grid">
@@ -291,17 +302,28 @@
       <span class="tile-badge ok" id="badgeAtt">근무중</span>
       <div class="tile-icon">⏰</div>
       <div class="tile-title">출퇴근 체크</div>
-      <div class="tile-sub">정규 · 대타 입력</div>
+      <div class="tile-sub">정시 ±15분 자동보정</div>
     </div>
     <div class="tile" onclick="go('checklist')">
       <span class="tile-badge" id="badgeTasks">0</span>
       <div class="tile-icon">📸</div>
       <div class="tile-title">업무 체크 &amp; 사진</div>
-      <div class="tile-sub">시간대별 루틴 · 인증</div>
+      <div class="tile-sub">공통·시간대별 인증</div>
+    </div>
+    <div class="tile" onclick="go('alarms')">
+      <span class="tile-badge ok" id="badgeAlarms">TTS</span>
+      <div class="tile-icon">🔔</div>
+      <div class="tile-title">알람 · TTS 설정</div>
+      <div class="tile-sub">음성 안내 · 수동 알람</div>
+    </div>
+    <div class="tile" onclick="go('cash')">
+      <div class="tile-icon">💰</div>
+      <div class="tile-title">시재 점검 계산기</div>
+      <div class="tile-sub">5만원~10원 과부족</div>
     </div>
     <div class="tile" onclick="go('rules')">
       <div class="tile-icon">📖</div>
-      <div class="tile-title">근무 규칙 (독서대)</div>
+      <div class="tile-title">근무 규칙</div>
       <div class="tile-sub">큰 글씨 매뉴얼 뷰어</div>
     </div>
     <div class="tile" onclick="go('shelves')">
@@ -323,29 +345,29 @@
     <div class="tile" onclick="go('sync')">
       <div class="tile-icon">☁️</div>
       <div class="tile-title">구글 드라이브 연동</div>
-      <div class="tile-sub">시트 양방향 동기화</div>
+      <div class="tile-sub">자동 동기화 · 사진 백업</div>
     </div>
-    <div class="tile tile-admin" id="tileAdmin" onclick="openAdminScreen()">
+    <div class="tile tile-admin" id="tileAdmin" onclick="openAdminScreen()" style="display:none;">
       <div class="tile-icon">⚙️</div>
-      <div class="tile-title">관리자 설정</div>
-      <div class="tile-sub">근무자·규칙·매대 관리</div>
+      <div class="tile-title">관리자 통합 설정</div>
+      <div class="tile-sub">근무자·PIN·데이터 관리</div>
     </div>
   </div>
 
-  <!-- 자주 쓰는 외부 앱 즐겨찾기 (홈 런처 전용) -->
-  <div class="pinned-card">
+  <!-- 관리자 로그인 시에만 노출되는 외부 앱 홈 고정 바 -->
+  <div class="pinned-card" id="pinnedAppsCard">
     <div class="section-label" style="margin:0;">
-      <span>📱 자주 쓰는 매장 앱 (홈 고정)</span>
+      <span>🔐 관리자 전용 외부 앱 바로가기</span>
       <button class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="go('apps')">+ 앱 추가 / 전체 앱</button>
     </div>
     <div id="pinnedAppsGrid" class="pinned-grid"></div>
   </div>
 </main>
 
-<!-- 9. 홈 런처 전체 앱 서랍 (App Drawer) -->
+<!-- 전체 앱 서랍 (관리자 전용 잠금) -->
 <section id="screen-apps" class="screen">
   <div class="page-header">
-    <h2 class="page-title">📱 전체 앱 서랍</h2>
+    <h2 class="page-title">📱 전체 앱 &amp; 기기 설정 (관리자)</h2>
     <button class="btn btn-gray" onclick="go('home')">홈으로</button>
   </div>
   <div class="card">
@@ -356,7 +378,7 @@
       <button class="btn btn-accent" style="padding:8px 10px;font-size:13px;" onclick="openHomeLauncherSettings()">🏠 기본 홈 변경</button>
     </div>
     <p style="font-size:12px;color:var(--muted);margin:8px 0 0;">
-      앱 아이콘을 누르면 실행되며, 우측 상단 <strong>☆</strong> 버튼을 누르면 홈 런처 화면에 고정됩니다.
+      이 화면과 홈 고정 앱은 <strong>관리자 로그인 상태에서만</strong> 표시 및 실행됩니다. 우측 상단 ☆ 버튼으로 홈에 고정하세요.
     </p>
   </div>
   <div class="card">
@@ -370,8 +392,15 @@
     <h2 class="page-title">⏰ 출퇴근 체크</h2>
     <button class="btn btn-gray" onclick="go('home')">홈으로</button>
   </div>
+  <div class="admin-bar" id="adminBarAttendance">
+    <span><strong>⚙️ 관리자 현장 편집:</strong> 출퇴근 기록 추가 및 시각 직접 수정 가능</span>
+    <button class="btn-xs primary" onclick="openAttendanceEditor(null)">➕ 기록 수동 추가</button>
+  </div>
   <div class="card" id="attCurrentStatusCard" style="background:#F0FDF4;border-color:#86EFAC;display:none;"></div>
   <div class="card">
+    <div style="background:#EFF6FF;border-radius:8px;padding:8px 10px;font-size:12.5px;color:#1E40AF;margin-bottom:10px;">
+      ℹ️ <strong>표준오차 자동 적용:</strong> 매시 정각 기준 <strong>±15분 이내</strong>(예: 08:45~09:15) 출퇴근은 정시(09:00)로 자동 인정되며, 퇴근 완료 시 자동 로그아웃됩니다.
+    </div>
     <label>근무 구분</label>
     <select id="attType" onchange="toggleSubTarget()">
       <option value="정규">정규 근무</option>
@@ -385,7 +414,7 @@
     <input id="attNote" class="input" placeholder="예: 연장 1시간, 교대 지연 등" />
     <div class="row">
       <button class="btn" onclick="doClockIn()">🟢 출근 기록</button>
-      <button class="btn btn-accent" onclick="doClockOut()">🟠 퇴근 기록</button>
+      <button class="btn btn-accent" onclick="doClockOut()">🟠 퇴근 (자동 로그아웃)</button>
     </div>
   </div>
   <div class="card">
@@ -398,17 +427,25 @@
 <section id="screen-checklist" class="screen">
   <div class="page-header">
     <h2 class="page-title">📸 업무 체크 &amp; 사진</h2>
-    <button class="btn btn-gray" onclick="go('home')">홈으로</button>
+    <div class="row" style="flex:0 0 auto;">
+      <button class="btn btn-outline" style="padding:8px 11px;font-size:13px;" onclick="go('alarms')">🔔 알람·TTS</button>
+      <button class="btn btn-gray" onclick="go('home')">홈으로</button>
+    </div>
+  </div>
+  <div class="admin-bar" id="adminBarChecklist">
+    <span><strong>⚙️ 관리자 현장 편집:</strong> 각 업무 카드에서 바로 수정·삭제하거나 새 업무를 추가하세요.</span>
+    <button class="btn-xs primary" onclick="openTaskEditor(null)">➕ 새 업무 추가</button>
   </div>
   <div class="card" style="padding:12px 14px;">
     <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;">
-      <span>오늘의 업무 진행률</span>
+      <span>오늘의 업무 진행률 (사진: 로컬 영구저장 + 구글 드라이브/시트 자동연동)</span>
       <span id="checklistProgressText">0 / 0</span>
     </div>
     <div class="progress-wrap"><div id="checklistProgressBar" class="progress-bar"></div></div>
   </div>
   <div class="tabs" id="shiftTabs">
-    <button class="tab active" onclick="setCheckShift('오픈', this)">오픈</button>
+    <button class="tab active" onclick="setCheckShift('공통', this)">공통</button>
+    <button class="tab" onclick="setCheckShift('오픈', this)">오픈</button>
     <button class="tab" onclick="setCheckShift('미들', this)">미들</button>
     <button class="tab" onclick="setCheckShift('야간', this)">야간</button>
     <button class="tab" onclick="setCheckShift('전체', this)">전체</button>
@@ -417,11 +454,139 @@
   <div id="checklistContainer"></div>
 </section>
 
-<!-- 3. 근무 규칙 (독서대 형식) -->
+<!-- 2-B. 알람 · TTS 음성 설정 및 수동 알람 -->
+<section id="screen-alarms" class="screen">
+  <div class="page-header">
+    <h2 class="page-title">🔔 알람 · TTS 음성 설정</h2>
+    <button class="btn btn-gray" onclick="go('home')">홈으로</button>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">🔊 한국어 TTS 음성 안내 설정</h3>
+    <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:15px;">
+      <input type="checkbox" id="ttsMasterToggle" onchange="saveTtsSettings()" style="width:18px;height:18px;" />
+      알람 시각에 업무 내용을 음성(TTS)으로 읽어주기
+    </label>
+    <div class="row">
+      <div>
+        <label>음성 볼륨 (<span id="ttsVolLabel">85</span>%)</label>
+        <input type="range" id="ttsVolRange" min="10" max="100" step="5" value="85" oninput="document.getElementById('ttsVolLabel').textContent=this.value" onchange="saveTtsSettings()" style="width:100%;margin-top:8px;" />
+      </div>
+      <div>
+        <label>반복 읽기 횟수</label>
+        <select id="ttsRepeatSelect" onchange="saveTtsSettings()">
+          <option value="1">1회 읽기</option>
+          <option value="2">2회 연속 읽기</option>
+        </select>
+      </div>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;margin:4px 0 8px;">
+      <input type="checkbox" id="ttsQuietToggle" onchange="saveTtsSettings()" />
+      🌙 야간 매너 시간대에는 음성 끄기 (알림창만 표시)
+    </label>
+    <div class="row" id="ttsQuietRow">
+      <div>
+        <label>매너 시작</label>
+        <input type="time" id="ttsQuietStart" class="input" value="00:00" onchange="saveTtsSettings()" />
+      </div>
+      <div>
+        <label>매너 종료</label>
+        <input type="time" id="ttsQuietEnd" class="input" value="06:00" onchange="saveTtsSettings()" />
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn btn-outline" onclick="previewTtsSample()">🔊 지금 음성 테스트</button>
+      <button class="btn btn-gray" onclick="stopTtsNow()">⏹️ 음성 중지</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">⚡ 원터치 빠른 수동 알람 프리셋</h3>
+    <div class="row" style="flex-wrap:wrap;">
+      <button class="btn btn-outline" style="flex:1 1 45%;" onclick="addQuickTimerAlarm(10, '10분 타이머 점검', '10분 후 확인 알람입니다. 매장 상태를 점검해 주세요.')">⏱️ +10분 뒤 알림</button>
+      <button class="btn btn-outline" style="flex:1 1 45%;" onclick="addQuickTimerAlarm(20, '워크인 냉장고 점검', '워크인 음료 냉장고 보충 및 온도 점검 시간입니다.')">❄️ +20분 워크인 확인</button>
+      <button class="btn btn-outline" style="flex:1 1 45%;" onclick="addQuickTimerAlarm(30, '물류·냉동고 확인', '물류 정리 및 냉동고 문 닫힘 확인 시간입니다.')">📦 +30분 물류/냉동</button>
+      <button class="btn btn-accent" style="flex:1 1 45%;" onclick="addPresetFixedAlarm('23:20', '폐기 점검 10분 전', '10분 뒤 23시 30분 유통기한 폐기 점검 시간입니다. 도시락과 유제품을 미리 확인해 주세요.')">🍱 23:20 폐기 10분 전</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <h3 style="margin:0;">⏰ 수동 설정 알람 목록</h3>
+      <button class="btn btn-sm" style="background:var(--primary);" onclick="openManualAlarmEditor(null)">➕ 수동 알람 추가</button>
+    </div>
+    <div id="manualAlarmsList"></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <h3 style="margin:0;">📋 정규 시간대별 업무 알람</h3>
+      <span id="routineAlarmAdminBtn"></span>
+    </div>
+    <div id="routineAlarmsList"></div>
+  </div>
+</section>
+
+<!-- 2-C. 교대 시재 점검 계산기 -->
+<section id="screen-cash" class="screen">
+  <div class="page-header">
+    <h2 class="page-title">💰 교대 시재 점검 계산기</h2>
+    <button class="btn btn-gray" onclick="go('home')">홈으로</button>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+      <div>
+        <span style="font-size:13px;color:var(--muted);font-weight:700;">포스(POS) 기준 시재금</span>
+        <div style="font-size:20px;font-weight:900;color:var(--primary);" id="baseCashDisplay">150,000원</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn-xs primary" id="btnEditBaseCash" style="display:none;" onclick="editBaseCash()">✏️ 기준금 수정</button>
+        <button class="btn-xs" onclick="resetCashInputs()">🔄 수량 초기화</button>
+      </div>
+    </div>
+
+    <div id="cashDenomRows"></div>
+
+    <div style="margin-top:10px;">
+      <label>상품권 / 기타 현금성 합계 (원, 선택)</label>
+      <input type="number" inputmode="numeric" id="cashExtraAmt" class="input" value="" placeholder="0" oninput="recalcCash()" />
+    </div>
+
+    <div style="background:#F8FAFC;border:1.5px solid var(--border);border-radius:12px;padding:12px;margin-top:6px;">
+      <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;margin-bottom:6px;">
+        <span>실제 카운트 총액</span>
+        <span id="countedCashDisplay">0원</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:17px;font-weight:900;">
+        <span>기준금 대비 과부족</span>
+        <span id="diffCashDisplay">0원</span>
+      </div>
+    </div>
+
+    <label style="margin-top:10px;">특이사항 메모 (선택)</label>
+    <input id="cashMemoInput" class="input" placeholder="예: 동전교환기 보충, 500원 부족 확인중 등" />
+    <button class="btn" style="width:100%;" onclick="submitCashLog()">📝 시재 점검 결과 저장 (인수인계 &amp; 구글 시트 기록)</button>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">최근 시재 점검 내역</h3>
+    <div id="cashLogsList"></div>
+  </div>
+</section>
+
+<!-- 3. 근무 규칙 -->
 <section id="screen-rules" class="screen">
   <div class="page-header">
-    <h2 class="page-title">📖 근무 규칙 (독서대)</h2>
+    <h2 class="page-title">📖 근무 규칙</h2>
     <button class="btn btn-gray" onclick="exitReader()">홈으로</button>
+  </div>
+  <div class="admin-bar" id="adminBarRules">
+    <span><strong>⚙️ 관리자 현장 편집:</strong> 현재 보고 있는 근무 규칙을 바로 수정·추가할 수 있습니다.</span>
+    <div style="display:flex;gap:6px;">
+      <button class="btn-xs primary" onclick="openRuleEditor(null)">➕ 새 규칙</button>
+      <button class="btn-xs" onclick="editCurrentRule()">✏️ 현재 규칙 수정</button>
+      <button class="btn-xs danger" onclick="deleteCurrentRule()">🗑️ 삭제</button>
+    </div>
   </div>
   <div class="tabs" id="ruleCatTabs"></div>
   <div class="card" style="padding:10px;">
@@ -448,6 +613,14 @@
     <h2 class="page-title">🧃 진열대 상품 리스트</h2>
     <button class="btn btn-gray" onclick="go('home')">홈으로</button>
   </div>
+  <div class="admin-bar" id="adminBarShelves">
+    <span><strong>⚙️ 관리자 현장 편집:</strong> 현재 진열대 사진·상품·메모를 바로 수정하세요.</span>
+    <div style="display:flex;gap:6px;">
+      <button class="btn-xs primary" onclick="openShelfEditor(null)">➕ 진열대 추가</button>
+      <button class="btn-xs" onclick="openShelfEditor(selectedShelfId)">✏️ 현재 매대 수정</button>
+      <button class="btn-xs danger" onclick="deleteShelf(selectedShelfId)">🗑️ 삭제</button>
+    </div>
+  </div>
   <div class="tabs" id="shelfTabs"></div>
   <div class="card" id="shelfDetailCard"></div>
 </section>
@@ -460,6 +633,10 @@
       <button class="btn btn-accent" onclick="printRecords()">🖨️ PDF/인쇄</button>
       <button class="btn btn-gray" onclick="go('home')">홈으로</button>
     </div>
+  </div>
+  <div class="admin-bar no-print" id="adminBarRecords">
+    <span><strong>⚙️ 관리자 현장 편집:</strong> 표 우측 [수정] 버튼으로 미퇴근 마감 및 시간 보정이 가능합니다.</span>
+    <button class="btn-xs primary" onclick="openAttendanceEditor(null)">➕ 근무기록 추가</button>
   </div>
   <div class="card no-print">
     <div class="row">
@@ -485,7 +662,10 @@
 <section id="screen-handover" class="screen">
   <div class="page-header">
     <h2 class="page-title">📝 인수인계 &amp; 소모품</h2>
-    <button class="btn btn-gray" onclick="go('home')">홈으로</button>
+    <div class="row" style="flex:0 0 auto;">
+      <button class="btn btn-outline" style="padding:8px 11px;font-size:13px;" onclick="go('cash')">💰 시재점검</button>
+      <button class="btn btn-gray" onclick="go('home')">홈으로</button>
+    </div>
   </div>
   <div class="card">
     <h3 style="margin-top:0;">소모품 부족 원터치 신고</h3>
@@ -498,8 +678,8 @@
     </div>
   </div>
   <div class="card">
-    <h3 style="margin-top:0;">인수인계 작성</h3>
-    <textarea id="handoverText" rows="3" placeholder="다음 근무자에게 전달할 특이사항을 입력하세요."></textarea>
+    <h3 style="margin-top:0;">인수인계 · 공지 작성</h3>
+    <textarea id="handoverText" rows="3" placeholder="다음 근무자에게 전달할 특이사항을 입력하세요. (미확인 시 다음 근무자 로그인 때 브리핑 팝업으로 표시됩니다)"></textarea>
     <button class="btn" style="width:100%;" onclick="addHandover()">인수인계 등록</button>
   </div>
   <div class="card">
@@ -519,16 +699,16 @@
     <input id="gasUrlInput" class="input" placeholder="https://script.google.com/macros/s/.../exec" />
     <div class="row" style="margin-bottom:8px;">
       <button class="btn" onclick="saveGasUrl()">URL 저장</button>
-      <button class="btn btn-accent" onclick="syncAllToGoogle()">⬆️ 시트로 내보내기</button>
+      <button class="btn btn-accent" onclick="syncAllToGoogle()">⬆️ 시트·사진 전체 내보내기</button>
     </div>
-    <button class="btn btn-outline" style="width:100%;" onclick="pullAllFromGoogle()">⬇️ 구글 시트에서 불러오기 (다른 기기 동기화)</button>
+    <button class="btn btn-outline" style="width:100%;" onclick="pullAllFromGoogle(false)">⬇️ 구글 시트에서 최신 데이터 불러오기</button>
     <p id="syncStatusMsg" style="font-size:13px; color:var(--muted); margin-top:10px;">
-      URL을 입력하지 않아도 기기 내부에 안전하게 저장(오프라인 모드)됩니다.
+      업무 사진은 촬영 즉시 기기 내부에 영구 저장되며, URL 연결 시 구글 드라이브 폴더 및 시트(셀 미리보기 포함)에 자동 동기화됩니다.
     </p>
   </div>
-  <div class="card">
-    <h3 style="margin-top:0;">홈 런처 &amp; 앱 버전 정보</h3>
-    <p id="appVersionInfo" style="margin:0 0 10px; font-size:14px;"></p>
+  <div class="card" id="syncAdminDeviceCard" style="display:none;">
+    <h3 style="margin-top:0;">🔐 홈 런처 &amp; 기기 관리 (관리자 전용)</h3>
+    <p id="appVersionInfo" style="margin:0 0 10px; font-size:13.5px;"></p>
     <div class="row">
       <button class="btn btn-outline" onclick="openHomeLauncherSettings()">🏠 기본 홈 런처 설정</button>
       <button class="btn btn-gray" onclick="openSystemSettings()">⚙️ 기기 설정</button>
@@ -536,23 +716,23 @@
   </div>
 </section>
 
-<!-- 8. 관리자 설정 -->
+<!-- 8. 관리자 통합 설정 -->
 <section id="screen-admin" class="screen">
   <div class="page-header">
-    <h2 class="page-title">⚙️ 관리자 설정</h2>
+    <h2 class="page-title">⚙️ 관리자 통합 설정</h2>
     <button class="btn btn-gray" onclick="go('home')">홈으로</button>
   </div>
   <div class="tabs">
-    <button class="tab active" onclick="setAdminTab('users', this)">근무자 관리</button>
-    <button class="tab" onclick="setAdminTab('tasks', this)">업무/알림 관리</button>
-    <button class="tab" onclick="setAdminTab('rules', this)">규칙 관리</button>
+    <button class="tab active" onclick="setAdminTab('users', this)">근무자 · PIN 관리</button>
+    <button class="tab" onclick="setAdminTab('tasks', this)">업무 · 알림 관리</button>
+    <button class="tab" onclick="setAdminTab('rules', this)">근무 규칙 관리</button>
     <button class="tab" onclick="setAdminTab('shelves', this)">진열대 관리</button>
   </div>
   <input type="file" id="shelfPhotoInput" accept="image/*" style="display:none;" onchange="handleShelfPhotoSelected(event)" />
   <div id="adminBody"></div>
 </section>
 
-<!-- 하단 고정 홈 런처 독(Dock) -->
+<!-- 하단 고정 홈 런처 독 -->
 <nav class="launcher-dock">
   <button class="dock-btn active" id="dock-home" onclick="go('home')">
     <span class="dock-ico">🏠</span><span>홈</span>
@@ -563,7 +743,10 @@
   <button class="dock-btn" id="dock-checklist" onclick="go('checklist')">
     <span class="dock-ico">📸</span><span>업무체크</span>
   </button>
-  <button class="dock-btn" id="dock-apps" onclick="go('apps')">
+  <button class="dock-btn" id="dock-cash" onclick="go('cash')">
+    <span class="dock-ico">💰</span><span>시재점검</span>
+  </button>
+  <button class="dock-btn" id="dock-apps" style="display:none;" onclick="go('apps')">
     <span class="dock-ico">📱</span><span>전체 앱</span>
   </button>
 </nav>
@@ -574,8 +757,8 @@
     <h3 style="margin-top:0;">근무자 선택 &amp; PIN 로그인</h3>
     <label>이름 선택</label>
     <select id="loginUserSelect"></select>
-    <label>PIN 번호 (기본 관리자: 0000 / 근무자: 1234)</label>
-    <input id="loginPinInput" type="password" inputmode="numeric" maxlength="4" class="input" placeholder="4자리 숫자" onkeydown="if(event.key==='Enter') submitLogin();" />
+    <label>PIN 번호 입력 (4자리)</label>
+    <input id="loginPinInput" type="password" inputmode="numeric" maxlength="8" class="input" placeholder="PIN 번호 입력" onkeydown="if(event.key==='Enter') submitLogin();" />
     <div class="row">
       <button id="loginCancelBtn" class="btn btn-gray" style="display:none;" onclick="closeLoginModal()">취소</button>
       <button class="btn" onclick="submitLogin()">로그인</button>
@@ -583,29 +766,75 @@
   </div>
 </div>
 
+<!-- 출근/로그인 시 미확인 인수인계 강제 브리핑 모달 -->
+<div class="modal-bg" id="briefingModal">
+  <div class="modal">
+    <h3 style="margin-top:0;color:var(--danger);">📢 미확인 인수인계 · 전달사항 브리핑</h3>
+    <p style="font-size:13px;color:var(--muted);margin-top:0;">업무 시작 전 아래 전달사항을 반드시 읽고 확인 버튼을 눌러 주세요.</p>
+    <div id="briefingList" style="max-height:48vh;overflow-y:auto;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:12px;"></div>
+    <button class="btn" style="width:100%;" onclick="confirmAllBriefing()">✅ 전체 숙지 및 확인 완료</button>
+  </div>
+</div>
+
+<!-- 범용 관리자 인라인 추가/수정 모달 -->
+<div class="modal-bg" id="editorModal">
+  <div class="modal">
+    <h3 style="margin-top:0;" id="editorModalTitle">항목 수정</h3>
+    <div id="editorModalBody"></div>
+    <div class="row" style="margin-top:8px;">
+      <button class="btn btn-gray" onclick="closeEditorModal()">취소</button>
+      <button class="btn" id="editorModalSaveBtn">저장</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const STORAGE_KEY = "CVS_STAFF_LAUNCHER_DB";
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
+
+const CASH_DENOMS = [
+  { unit: 50000, label: "50,000원" },
+  { unit: 10000, label: "10,000원" },
+  { unit: 5000,  label: "5,000원" },
+  { unit: 1000,  label: "1,000원" },
+  { unit: 500,   label: "500원" },
+  { unit: 100,   label: "100원" },
+  { unit: 50,    label: "50원" },
+  { unit: 10,    label: "10원" }
+];
 
 const DEFAULT_DB = {
   schemaVersion: SCHEMA_VERSION,
   gasUrl: "",
   pinnedApps: [],
+  settings: {
+    baseCash: 150000,
+    ttsMaster: true,
+    ttsVolume: 85,
+    ttsRepeat: 1,
+    quietEnabled: false,
+    quietStart: "00:00",
+    quietEnd: "06:00"
+  },
   users: [
     { id: "u_admin", name: "점주(관리자)", pin: "0000", role: "admin", defaultShift: "오픈", active: true },
     { id: "u_1", name: "김보성", pin: "1234", role: "staff", defaultShift: "미들", active: true },
     { id: "u_2", name: "이민수", pin: "1234", role: "staff", defaultShift: "야간", active: true }
   ],
   tasks: [
-    { id: 101, shift: "오픈", time: "07:30", title: "커피머신 세척 및 원두 보충", requirePhoto: true },
-    { id: 102, shift: "오픈", time: "09:00", title: "오전 도시락·삼각김밥 선입선출", requirePhoto: false },
-    { id: 201, shift: "미들", time: "15:00", title: "음료 냉장고(워크인) 보충 진열", requirePhoto: true },
-    { id: 202, shift: "미들", time: "18:00", title: "즉석조리 쇼케이스 청결 점검", requirePhoto: true },
-    { id: 301, shift: "야간", time: "23:30", title: "유통기한 폐기 상품 점검 및 등록", requirePhoto: true },
-    { id: 302, shift: "야간", time: "02:00", title: "야간 물류 검수 및 진열 완료", requirePhoto: true }
+    { id: 100, shift: "공통", time: "14:00", title: "매장 바닥·시식대 청결 및 쓰레기통 점검", requirePhoto: true, alarmEnabled: true, ttsEnabled: true, ttsText: "" },
+    { id: 105, shift: "공통", time: "21:00", title: "분리수거함 및 카운터 주변 정리", requirePhoto: false, alarmEnabled: true, ttsEnabled: true, ttsText: "" },
+    { id: 101, shift: "오픈", time: "07:30", title: "커피머신 세척 및 원두 보충", requirePhoto: true, alarmEnabled: true, ttsEnabled: true, ttsText: "" },
+    { id: 102, shift: "오픈", time: "09:00", title: "오전 도시락·삼각김밥 선입선출", requirePhoto: false, alarmEnabled: true, ttsEnabled: true, ttsText: "" },
+    { id: 201, shift: "미들", time: "15:00", title: "음료 냉장고(워크인) 보충 진열", requirePhoto: true, alarmEnabled: true, ttsEnabled: true, ttsText: "" },
+    { id: 202, shift: "미들", time: "18:00", title: "즉석조리 쇼케이스 청결 점검", requirePhoto: true, alarmEnabled: true, ttsEnabled: true, ttsText: "" },
+    { id: 301, shift: "야간", time: "23:30", title: "유통기한 폐기 상품 점검 및 등록", requirePhoto: true, alarmEnabled: true, ttsEnabled: true, ttsText: "" },
+    { id: 302, shift: "야간", time: "02:00", title: "야간 물류 검수 및 진열 완료", requirePhoto: true, alarmEnabled: true, ttsEnabled: true, ttsText: "" }
   ],
+  manualAlarms: [],
   checklistLogs: [],
   attendance: [],
+  cashLogs: [],
   rules: [
     {
       id: "r1",
@@ -618,7 +847,7 @@ const DEFAULT_DB = {
       id: "r2",
       category: "포스(POS) 조작",
       title: "교대 시 시재 점검 순서",
-      content: "1. 교대 10분 전 POS [중간점검/시재] 버튼을 누릅니다.\n2. 5만원권, 1만원권, 5천원권, 1천원권 및 동전 수량을 입력합니다.\n3. 오차가 1,000원 이상 발생 시 인수인계 노트에 즉시 기록하고 관리자에게 알립니다.",
+      content: "1. 교대 10분 전 POS [중간점검/시재] 버튼을 누릅니다.\n2. 시재 점검 계산기 화면에서 5만원권부터 10원 동전까지 수량을 입력합니다.\n3. 차액 발생 시 특이사항 메모와 함께 시재 결과를 저장합니다.",
       order: 2
     },
     {
@@ -671,7 +900,6 @@ const DEFAULT_DB = {
   ]
 };
 
-// 안전한 HTML 이스케이프
 function esc(str) {
   return String(str == null ? "" : str)
     .replace(/&/g, "&amp;")
@@ -681,16 +909,26 @@ function esc(str) {
     .replace(/'/g, "&#39;");
 }
 
-// 스키마 마이그레이션 및 안전한 로드 (v1.0.0 -> v1.1.0 데이터 무손실 보존)
 function loadDB() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DB));
     const parsed = JSON.parse(raw);
     const merged = Object.assign(JSON.parse(JSON.stringify(DEFAULT_DB)), parsed, { schemaVersion: SCHEMA_VERSION });
+    merged.settings = Object.assign(JSON.parse(JSON.stringify(DEFAULT_DB.settings)), parsed.settings || {});
     if (!Array.isArray(merged.pinnedApps)) merged.pinnedApps = [];
+    if (!Array.isArray(merged.manualAlarms)) merged.manualAlarms = [];
+    if (!Array.isArray(merged.cashLogs)) merged.cashLogs = [];
     if (!Array.isArray(merged.users) || !merged.users.length) merged.users = JSON.parse(JSON.stringify(DEFAULT_DB.users));
     if (!Array.isArray(merged.tasks)) merged.tasks = JSON.parse(JSON.stringify(DEFAULT_DB.tasks));
+    // 기존 v1.0/v1.1 데이터에 '공통' 업무가 하나도 없으면 기본 공통 샘플 1건 보강
+    if (!merged.tasks.some(t => t.shift === "공통")) {
+      merged.tasks.unshift({
+        id: 100, shift: "공통", time: "14:00", title: "매장 바닥·시식대 청결 및 쓰레기통 점검",
+        requirePhoto: true, alarmEnabled: true, ttsEnabled: true, ttsText: ""
+      });
+    }
+    merged.tasks = merged.tasks.map(t => Object.assign({ alarmEnabled: true, ttsEnabled: true, ttsText: "" }, t));
     return merged;
   } catch (e) {
     return JSON.parse(JSON.stringify(DEFAULT_DB));
@@ -699,7 +937,7 @@ function loadDB() {
 
 let DB = loadDB();
 let currentUser = null;
-let currentShiftFilter = "오픈";
+let currentShiftFilter = "공통";
 let pendingPhotoTaskId = null;
 let readerCategory = "";
 let readerPageIdx = 0;
@@ -708,29 +946,30 @@ let keepScreenOn = false;
 let recordMode = "monthly";
 let adminTab = "users";
 let currentScreen = "home";
+let selectedShelfId = "";
 let installedApps = [];
 let appsLoaded = false;
+let lastAutoSyncMs = 0;
+let shelfPhotoTargetInputId = "newSImg";
+
+function isAdmin() {
+  return Boolean(currentUser && currentUser.role === "admin");
+}
 
 function saveDB() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
   } catch (e) {
-    // localStorage 용량 초과 시 오래된 로컬 Base64 썸네일만 정리 (구글 드라이브 URL과 기록은 유지)
-    let cleaned = false;
     for (let i = DB.checklistLogs.length - 1; i >= 0; i--) {
       if (DB.checklistLogs[i].photoUrl && DB.checklistLogs[i].photoUrl.startsWith("data:image")) {
         DB.checklistLogs[i].photoUrl = "";
-        cleaned = true;
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
-          notify("기기 저장 공간 확보를 위해 오래된 임시 사진을 정리했습니다.");
           return;
         } catch (e2) {}
       }
     }
-    if (!cleaned) {
-      notify("저장 공간이 부족합니다. 구글 드라이브 연동을 권장합니다.");
-    }
+    notify("저장 공간이 부족합니다. 구글 드라이브 연동을 확인해 주세요.");
   }
 }
 
@@ -761,8 +1000,38 @@ function getDayOfWeekKor(dateStr) {
   return days[new Date().getDay()] || "";
 }
 
-// 화면 전환 & 하단 런처 독 활성화
+// 정시 ±15분 표준오차 보정 함수 (예: 08:45~09:15 -> 09:00)
+function normalizeOnTheHour(hmStr) {
+  const parts = String(hmStr || "").split(":").map(Number);
+  if (parts.length < 2 || isNaN(parts[0]) || isNaN(parts[1])) return hmStr;
+  let h = parts[0], m = parts[1];
+  if (m <= 15) {
+    return String(h).padStart(2, "0") + ":00";
+  }
+  if (m >= 45) {
+    h = (h + 1) % 24;
+    return String(h).padStart(2, "0") + ":00";
+  }
+  return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+}
+
+function calcWorkHours(clockIn, clockOut) {
+  if (!clockIn || !clockOut) return 0;
+  const [ih, im] = String(clockIn).split(":").map(Number);
+  const [oh, om] = String(clockOut).split(":").map(Number);
+  if ([ih, im, oh, om].some(isNaN)) return 0;
+  let diffMin = (oh * 60 + om) - (ih * 60 + im);
+  if (diffMin < 0) diffMin += 1440;
+  return Math.round((diffMin / 60) * 10) / 10;
+}
+
+// 화면 전환 (관리자 전용 화면 보호 포함)
 function go(screenName) {
+  if ((screenName === "apps" || screenName === "admin") && !isAdmin()) {
+    notify("관리자 전용 메뉴입니다. 관리자 계정으로 로그인해 주세요.");
+    openLoginModal();
+    return;
+  }
   if (currentScreen === "rules" && screenName !== "rules" && keepScreenOn) {
     toggleKeepScreen();
   }
@@ -776,6 +1045,7 @@ function go(screenName) {
   if (dockBtn) dockBtn.classList.add("active");
 
   window.scrollTo(0, 0);
+  refreshAdminVisibility();
 
   if (screenName === "home") {
     updateHomeBadges();
@@ -787,6 +1057,8 @@ function go(screenName) {
   }
   if (screenName === "attendance") renderAttendanceScreen();
   if (screenName === "checklist") renderChecklist();
+  if (screenName === "alarms") renderAlarmsScreen();
+  if (screenName === "cash") renderCashScreen();
   if (screenName === "rules") renderRules();
   if (screenName === "shelves") renderShelves();
   if (screenName === "records") initRecordsScreen();
@@ -795,10 +1067,36 @@ function go(screenName) {
   if (screenName === "admin") renderAdmin();
 }
 
-// 안드로이드 뒤로가기 / 홈 버튼 / 복귀 훅
+function refreshAdminVisibility() {
+  const admin = isAdmin();
+  document.getElementById("tileAdmin").style.display = admin ? "flex" : "none";
+  document.getElementById("pinnedAppsCard").style.display = admin ? "block" : "none";
+  document.getElementById("dock-apps").style.display = admin ? "flex" : "none";
+  document.getElementById("syncAdminDeviceCard").style.display = admin ? "block" : "none";
+
+  ["adminBarAttendance", "adminBarChecklist", "adminBarRules", "adminBarShelves", "adminBarRecords"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = admin ? "flex" : "none";
+  });
+
+  const btnBase = document.getElementById("btnEditBaseCash");
+  if (btnBase) btnBase.style.display = admin ? "inline-block" : "none";
+
+  const adminUser = DB.users.find(u => u.id === "u_admin");
+  const defaultPinBanner = document.getElementById("defaultPinBanner");
+  if (defaultPinBanner) {
+    defaultPinBanner.style.display = (admin && adminUser && String(adminUser.pin) === "0000") ? "flex" : "none";
+  }
+  refreshDeviceHud();
+}
+
+// 안드로이드 네이티브 이벤트 훅
 window.handleAndroidBack = function() {
-  const modal = document.getElementById("loginModal");
-  if (modal.classList.contains("open") && currentUser) {
+  if (document.getElementById("editorModal").classList.contains("open")) {
+    closeEditorModal();
+    return true;
+  }
+  if (document.getElementById("loginModal").classList.contains("open") && currentUser) {
     closeLoginModal();
     return true;
   }
@@ -811,9 +1109,7 @@ window.handleAndroidBack = function() {
 };
 
 window.onAndroidHomePressed = function() {
-  if (currentScreen !== "home") {
-    go("home");
-  }
+  if (currentScreen !== "home") go("home");
   refreshDeviceHud();
 };
 
@@ -821,9 +1117,10 @@ window.onAndroidResume = function() {
   updateClockAndAlarm();
   refreshDeviceHud();
   updateHomeBadges();
+  triggerBackgroundAutoSync();
 };
 
-// 기기 상태 HUD & 기본 홈 런처 감지
+// 기기 HUD 상태 & 기본 홈 런처 표시 (관리자 전용 배너)
 function refreshDeviceHud() {
   const banner = document.getElementById("launcherSetupBanner");
   const modeTag = document.getElementById("homeLauncherModeTag");
@@ -836,19 +1133,22 @@ function refreshDeviceHud() {
         banner.style.display = "none";
         modeTag.textContent = "🏠 기본 홈 런처 실행중";
       } else {
-        banner.style.display = "flex";
-        modeTag.textContent = "일반 앱 모드";
+        banner.style.display = isAdmin() ? "flex" : "none";
+        modeTag.textContent = isAdmin() ? "일반 앱 모드" : "";
       }
     } catch (e) {}
   } else {
     document.getElementById("sysNet").textContent = navigator.onLine ? "온라인" : "오프라인";
-    document.getElementById("sysBat").textContent = "웹 미리보기";
+    document.getElementById("sysBat").textContent = "웹 프리뷰";
     banner.style.display = "none";
-    modeTag.textContent = "웹 프리뷰";
   }
 }
 
 function openHomeLauncherSettings() {
+  if (!isAdmin()) {
+    notify("관리자만 홈 런처 설정을 변경할 수 있습니다.");
+    return openLoginModal();
+  }
   if (window.AndroidBridge && window.AndroidBridge.openHomeLauncherSettings) {
     window.AndroidBridge.openHomeLauncherSettings();
   } else {
@@ -857,6 +1157,10 @@ function openHomeLauncherSettings() {
 }
 
 function openSystemSettings() {
+  if (!isAdmin()) {
+    notify("관리자만 기기 설정에 접근할 수 있습니다.");
+    return openLoginModal();
+  }
   if (window.AndroidBridge && window.AndroidBridge.openSystemSettings) {
     window.AndroidBridge.openSystemSettings();
   } else {
@@ -864,12 +1168,12 @@ function openSystemSettings() {
   }
 }
 
-// 설치된 앱 서랍 & 홈 고정 앱
+// 관리자 전용 외부 앱 서랍 & 홈 고정
 function loadInstalledApps(forceRefresh) {
+  if (!isAdmin()) return;
   if (window.AndroidBridge && window.AndroidBridge.getInstalledApps) {
     try {
-      const raw = window.AndroidBridge.getInstalledApps(Boolean(forceRefresh));
-      installedApps = JSON.parse(raw || "[]");
+      installedApps = JSON.parse(window.AndroidBridge.getInstalledApps(Boolean(forceRefresh)) || "[]");
       appsLoaded = true;
     } catch (e) {
       installedApps = [];
@@ -883,26 +1187,25 @@ function loadInstalledApps(forceRefresh) {
 }
 
 function launchExternalApp(pkg) {
+  if (!isAdmin()) return notify("관리자 전용 기능입니다.");
   if (window.AndroidBridge && window.AndroidBridge.launchApp) {
     window.AndroidBridge.launchApp(pkg);
   } else {
-    notify("안드로이드 기기에서 앱(" + pkg + ")을 실행합니다.");
+    notify("앱 실행: " + pkg);
   }
 }
 
 function togglePinApp(pkg, event) {
   if (event) event.stopPropagation();
+  if (!isAdmin()) return;
   const idx = DB.pinnedApps.indexOf(pkg);
   if (idx >= 0) {
     DB.pinnedApps.splice(idx, 1);
     notify("홈 화면 고정에서 해제되었습니다.");
   } else {
-    if (DB.pinnedApps.length >= 12) {
-      notify("홈 화면에는 최대 12개까지 고정할 수 있습니다.");
-      return;
-    }
+    if (DB.pinnedApps.length >= 12) return notify("최대 12개까지 고정할 수 있습니다.");
     DB.pinnedApps.push(pkg);
-    notify("홈 런처 화면에 고정되었습니다.");
+    notify("홈 화면에 고정되었습니다.");
   }
   saveDB();
   renderAppDrawer();
@@ -910,25 +1213,25 @@ function togglePinApp(pkg, event) {
 }
 
 function renderPinnedApps() {
+  const card = document.getElementById("pinnedAppsCard");
   const grid = document.getElementById("pinnedAppsGrid");
-  if (!grid) return;
+  if (!card || !grid) return;
+  if (!isAdmin()) {
+    card.style.display = "none";
+    return;
+  }
+  card.style.display = "block";
   if (!appsLoaded && window.AndroidBridge && window.AndroidBridge.getInstalledApps) {
     try {
       installedApps = JSON.parse(window.AndroidBridge.getInstalledApps(false) || "[]");
       appsLoaded = true;
     } catch (e) {}
   }
-  const pinnedList = DB.pinnedApps
-    .map(pkg => installedApps.find(a => a.packageName === pkg))
-    .filter(Boolean);
-
+  const pinnedList = DB.pinnedApps.map(pkg => installedApps.find(a => a.packageName === pkg)).filter(Boolean);
   if (!pinnedList.length) {
-    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);font-size:13px;padding:10px 4px;">
-      POS, 카카오톡, 전화, 계산기 등 자주 쓰는 앱을 <strong>[+ 앱 추가]</strong>에서 홈에 고정해 보세요.
-    </div>`;
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);font-size:12.5px;padding:8px;">[+ 앱 추가 / 전체 앱]에서 관리자용 자주 쓰는 앱을 홈에 고정할 수 있습니다.</div>`;
     return;
   }
-
   grid.innerHTML = pinnedList.map(app => `
     <div class="app-item" onclick="launchExternalApp('${esc(app.packageName)}')">
       ${app.icon ? `<img class="app-icon" src="${app.icon}" alt="" />` : `<div class="app-icon-fallback">${esc(app.label.slice(0, 1))}</div>`}
@@ -939,22 +1242,20 @@ function renderPinnedApps() {
 
 function renderAppDrawer() {
   const grid = document.getElementById("appDrawerGrid");
-  if (!grid) return;
+  if (!grid || !isAdmin()) return;
   const q = (document.getElementById("appSearchInput").value || "").trim().toLowerCase();
   const list = installedApps.filter(a => !q || a.label.toLowerCase().includes(q) || a.packageName.toLowerCase().includes(q));
-
   if (!list.length) {
     grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:20px 8px;font-size:14px;">
-      ${window.AndroidBridge ? "검색 결과가 없습니다." : "안드로이드 기기에서 실행하면 설치된 모든 앱이 이곳에 표시됩니다."}
+      ${window.AndroidBridge ? "검색 결과가 없습니다." : "안드로이드 기기에서 설치된 앱 목록이 표시됩니다."}
     </div>`;
     return;
   }
-
   grid.innerHTML = list.map(app => {
     const pinned = DB.pinnedApps.includes(app.packageName);
     return `
       <div class="app-item" onclick="launchExternalApp('${esc(app.packageName)}')">
-        <button class="pin-btn" title="홈 화면 고정" onclick="togglePinApp('${esc(app.packageName)}', event)">${pinned ? "⭐" : "☆"}</button>
+        <button class="pin-btn" onclick="togglePinApp('${esc(app.packageName)}', event)">${pinned ? "⭐" : "☆"}</button>
         ${app.icon ? `<img class="app-icon" src="${app.icon}" alt="" />` : `<div class="app-icon-fallback">${esc(app.label.slice(0, 1))}</div>`}
         <div class="app-label">${esc(app.label)}</div>
       </div>
@@ -962,13 +1263,13 @@ function renderAppDrawer() {
   }).join("");
 }
 
-// 로그인
+// 로그인 & 미확인 인수인계 강제 브리핑 모달
 function openLoginModal() {
   const sel = document.getElementById("loginUserSelect");
   sel.innerHTML = DB.users.filter(u => u.active).map(u =>
     `<option value="${esc(u.id)}">${esc(u.name)} (${u.role === "admin" ? "관리자" : esc(u.defaultShift)})</option>`
   ).join("");
-  if (currentUser) sel.value = currentUser.id;
+  if (currentUser && DB.users.some(u => u.id === currentUser.id && u.active)) sel.value = currentUser.id;
   document.getElementById("loginPinInput").value = "";
   document.getElementById("loginCancelBtn").style.display = currentUser ? "block" : "none";
   document.getElementById("loginModal").classList.add("open");
@@ -989,10 +1290,43 @@ function submitLogin() {
   }
   currentUser = user;
   document.getElementById("loginModal").classList.remove("open");
-  updateTopBar();
+  if ((currentScreen === "admin" || currentScreen === "apps") && !isAdmin()) {
+    currentScreen = "home";
+  }
+  refreshAdminVisibility();
   updateHomeBadges();
   registerNativeAlarms();
+  go(currentScreen);
   notify(user.name + "님 로그인 완료");
+  checkUnreadHandoverBriefing();
+}
+
+function checkUnreadHandoverBriefing() {
+  if (!currentUser) return;
+  const unread = DB.handover.filter(h => !h.confirmedBy);
+  if (!unread.length) return;
+  document.getElementById("briefingList").innerHTML = unread.map(h => `
+    <div style="padding:10px 4px;border-bottom:1px solid var(--border);">
+      <span class="badge" style="background:${h.type === '소모품부족' ? 'var(--danger)' : 'var(--primary)'};">${esc(h.type)}</span>
+      <span style="font-size:12px;color:var(--muted);">${esc(h.createdAt)} · ${esc(h.author)}</span>
+      <div style="font-size:14.5px;font-weight:700;margin-top:5px;line-height:1.45;">${esc(h.content)}</div>
+    </div>
+  `).join("");
+  document.getElementById("briefingModal").classList.add("open");
+}
+
+function confirmAllBriefing() {
+  if (!currentUser) return;
+  const stamp = currentUser.name + " (" + nowTimeStr() + ")";
+  DB.handover.forEach(h => {
+    if (!h.confirmedBy) h.confirmedBy = stamp;
+  });
+  saveDB();
+  syncTableToGoogle("Handover", DB.handover).catch(() => {});
+  document.getElementById("briefingModal").classList.remove("open");
+  updateHomeBadges();
+  if (currentScreen === "handover") renderHandover();
+  notify("전달사항 숙지 확인이 기록되었습니다.");
 }
 
 function getActiveShiftRecord() {
@@ -1003,8 +1337,7 @@ function getActiveShiftRecord() {
 function updateTopBar() {
   document.getElementById("topUserName").textContent = currentUser ? currentUser.name : "미로그인";
   document.getElementById("topUserShift").textContent = currentUser ? (currentUser.role === "admin" ? "관리자" : currentUser.defaultShift) : "-";
-  document.getElementById("topSyncBadge").textContent = DB.gasUrl ? "구글연동" : "로컬모드";
-  document.getElementById("tileAdmin").style.display = (currentUser && currentUser.role === "admin") ? "flex" : "none";
+  document.getElementById("topSyncBadge").textContent = DB.gasUrl ? "자동동기화" : "로컬모드";
 
   const activeShift = getActiveShiftRecord();
   const workBadge = document.getElementById("topWorkState");
@@ -1024,15 +1357,20 @@ function updateHomeBadges() {
   if (badgeAtt) badgeAtt.style.display = activeShift ? "inline-block" : "none";
 
   const today = todayStr();
-  const doneCount = DB.tasks.filter(t =>
-    DB.checklistLogs.some(l => l.date === today && (String(l.taskId) === String(t.id) || l.taskTitle === t.title))
-  ).length;
+  const doneCount = DB.tasks.filter(t => Boolean(findTodayTaskLog(today, t))).length;
   const remainTasks = Math.max(0, DB.tasks.length - doneCount);
   const badgeTasks = document.getElementById("badgeTasks");
   if (badgeTasks) {
     badgeTasks.style.display = DB.tasks.length ? "inline-block" : "none";
     badgeTasks.textContent = remainTasks > 0 ? "미완료 " + remainTasks : "완료";
     badgeTasks.className = remainTasks > 0 ? "tile-badge" : "tile-badge ok";
+  }
+
+  const activeManualCount = DB.manualAlarms.filter(m => m.enabled).length;
+  const badgeAlarms = document.getElementById("badgeAlarms");
+  if (badgeAlarms) {
+    badgeAlarms.style.display = "inline-block";
+    badgeAlarms.textContent = activeManualCount > 0 ? ("수동 " + activeManualCount + "건") : (DB.settings.ttsMaster ? "TTS 켜짐" : "알림만");
   }
 
   const unconfirmed = DB.handover.filter(h => !h.confirmedBy).length;
@@ -1043,7 +1381,7 @@ function updateHomeBadges() {
   }
 }
 
-// 실시간 시계 & 날짜 & 다음 업무 카운트다운
+// 실시간 시계 & 다음 업무/알람 카운트다운
 function updateClockAndAlarm() {
   const now = new Date();
   document.getElementById("clockNow").textContent = nowTimeStr();
@@ -1054,7 +1392,12 @@ function updateClockAndAlarm() {
   let best = null;
   let minDiff = 99999;
 
-  DB.tasks.forEach(t => {
+  const candidates = [
+    ...DB.tasks.filter(t => t.alarmEnabled !== false).map(t => ({ time: t.time, title: `[${t.shift}] ${t.title}` })),
+    ...DB.manualAlarms.filter(m => m.enabled).map(m => ({ time: m.time, title: `[수동] ${m.title}` }))
+  ];
+
+  candidates.forEach(t => {
     const parts = String(t.time || "00:00").split(":").map(Number);
     if (parts.length < 2 || isNaN(parts[0]) || isNaN(parts[1])) return;
     let diff = (parts[0] * 60 + parts[1]) - nowMin;
@@ -1071,20 +1414,93 @@ function updateClockAndAlarm() {
     const remain = hh > 0 ? `${hh}시간 ${mm}분 후` : `${mm}분 후`;
     document.getElementById("nextAlarmText").textContent = `🔔 ${best.time} ${best.title} (${remain})`;
   } else {
-    document.getElementById("nextAlarmText").textContent = "등록된 예정 업무가 없습니다.";
+    document.getElementById("nextAlarmText").textContent = "활성화된 예정 알람이 없습니다.";
   }
 }
 
+// 네이티브 알람 & TTS 일괄 동기화
+function buildTaskSpeechText(t) {
+  if (t.ttsText && t.ttsText.trim()) return t.ttsText.trim();
+  return `알림 시간입니다. ${t.shift} 근무 업무, ${t.title} 확인 부탁드립니다.`;
+}
+
 function registerNativeAlarms() {
-  if (!window.AndroidBridge || !window.AndroidBridge.scheduleAlarm) return;
+  if (!window.AndroidBridge) return;
+  const st = DB.settings || DEFAULT_DB.settings;
+  const quietStart = st.quietEnabled ? (st.quietStart || "00:00") : "";
+  const quietEnd = st.quietEnabled ? (st.quietEnd || "06:00") : "";
+
   DB.tasks.forEach(t => {
+    const id = Number(t.id);
+    if (t.alarmEnabled === false) {
+      if (window.AndroidBridge.cancelAlarm) window.AndroidBridge.cancelAlarm(id);
+      return;
+    }
     const parts = String(t.time || "00:00").split(":").map(Number);
     if (parts.length < 2 || isNaN(parts[0]) || isNaN(parts[1])) return;
-    window.AndroidBridge.scheduleAlarm(Number(t.id), parts[0], parts[1], `[${t.shift}] ${t.title}`, "편의점 근무 런처에서 업무를 체크하세요.");
+    const spec = {
+      id,
+      hour: parts[0],
+      minute: parts[1],
+      title: `[${t.shift}] ${t.title}`,
+      message: "편의점 근무 런처에서 업무를 체크해 주세요.",
+      ttsEnabled: Boolean(st.ttsMaster && t.ttsEnabled !== false),
+      ttsText: buildTaskSpeechText(t),
+      ttsVolume: Number(st.ttsVolume || 85),
+      ttsRepeat: Number(st.ttsRepeat || 1),
+      quietStart,
+      quietEnd,
+      oneShot: false
+    };
+    if (window.AndroidBridge.scheduleAlarmJson) {
+      window.AndroidBridge.scheduleAlarmJson(JSON.stringify(spec));
+    } else if (window.AndroidBridge.scheduleAlarm) {
+      window.AndroidBridge.scheduleAlarm(id, parts[0], parts[1], spec.title, spec.message);
+    }
+  });
+
+  DB.manualAlarms.forEach(m => {
+    const id = Number(m.id);
+    if (!m.enabled) {
+      if (window.AndroidBridge.cancelAlarm) window.AndroidBridge.cancelAlarm(id);
+      return;
+    }
+    const parts = String(m.time || "00:00").split(":").map(Number);
+    if (parts.length < 2 || isNaN(parts[0]) || isNaN(parts[1])) return;
+    const spec = {
+      id,
+      hour: parts[0],
+      minute: parts[1],
+      title: `[수동알람] ${m.title}`,
+      message: m.ttsText || m.title,
+      ttsEnabled: Boolean(st.ttsMaster && m.ttsEnabled !== false),
+      ttsText: (m.ttsText && m.ttsText.trim()) ? m.ttsText.trim() : `${m.title} 시간입니다.`,
+      ttsVolume: Number(st.ttsVolume || 85),
+      ttsRepeat: Number(st.ttsRepeat || 1),
+      quietStart,
+      quietEnd,
+      oneShot: m.repeatMode === "once"
+    };
+    if (window.AndroidBridge.scheduleAlarmJson) {
+      window.AndroidBridge.scheduleAlarmJson(JSON.stringify(spec));
+    }
   });
 }
 
-// 1. 출퇴근 체크
+// 범용 모달 열기/닫기
+function openEditorModal(title, bodyHtml, onSave) {
+  document.getElementById("editorModalTitle").textContent = title;
+  document.getElementById("editorModalBody").innerHTML = bodyHtml;
+  const saveBtn = document.getElementById("editorModalSaveBtn");
+  saveBtn.onclick = onSave;
+  document.getElementById("editorModal").classList.add("open");
+}
+
+function closeEditorModal() {
+  document.getElementById("editorModal").classList.remove("open");
+}
+
+// 1. 출퇴근 체크 (±15분 표준오차 + 퇴근 시 자동 로그아웃 + 관리자 현장 수정)
 function renderAttendanceScreen() {
   const sel = document.getElementById("attSubTarget");
   sel.innerHTML = DB.users.filter(u => u.active).map(u => `<option value="${esc(u.name)}">${esc(u.name)}</option>`).join("");
@@ -1093,20 +1509,31 @@ function renderAttendanceScreen() {
   const statusCard = document.getElementById("attCurrentStatusCard");
   if (activeShift) {
     statusCard.style.display = "block";
-    statusCard.innerHTML = `<strong>🟢 현재 근무 중:</strong> ${esc(activeShift.workerName)} (${esc(activeShift.type)}${activeShift.subTarget ? " · " + esc(activeShift.subTarget) + " 대타" : ""}) · 출근 ${esc(activeShift.clockIn)}`;
+    statusCard.innerHTML = `<strong>🟢 현재 근무 중:</strong> ${esc(activeShift.workerName)} (${esc(activeShift.type)}${activeShift.subTarget ? " · " + esc(activeShift.subTarget) + " 대타" : ""}) · 인정출근 ${esc(activeShift.clockIn)}${activeShift.rawClockIn && activeShift.rawClockIn !== activeShift.clockIn ? ` <span style="font-size:12px;color:var(--muted);">(실제 ${esc(activeShift.rawClockIn)})</span>` : ""}`;
   } else {
     statusCard.style.display = "none";
   }
 
   const today = todayStr();
   const list = DB.attendance.filter(a => a.date === today);
+  const admin = isAdmin();
   document.getElementById("todayAttList").innerHTML = list.length ? list.map(a => `
     <div class="list-item">
-      <div>
+      <div style="flex:1;">
         <strong>${esc(a.workerName)}</strong>
         <span class="badge" style="background:#E5E7EB;color:#111;">${esc(a.type)}${a.subTarget ? "(" + esc(a.subTarget) + " 대타)" : ""}</span>
-        <div style="font-size:13px;color:var(--muted);">출근 ${esc(a.clockIn)} / 퇴근 ${esc(a.clockOut || "근무중")} (${a.hours || 0}시간)${a.note ? " · " + esc(a.note) : ""}</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:3px;">
+          출근 <strong>${esc(a.clockIn)}</strong>${a.rawClockIn && a.rawClockIn !== a.clockIn ? ` (실제 ${esc(a.rawClockIn)})` : ""}
+          / 퇴근 <strong>${esc(a.clockOut || "근무중")}</strong>${a.rawClockOut && a.rawClockOut !== a.clockOut ? ` (실제 ${esc(a.rawClockOut)})` : ""}
+          · ${Number(a.hours || 0)}시간${a.note ? " · " + esc(a.note) : ""}
+        </div>
       </div>
+      ${admin ? `
+        <div style="display:flex;gap:4px;">
+          <button class="btn-xs" onclick="openAttendanceEditor('${esc(a.id)}')">✏️ 수정</button>
+          <button class="btn-xs danger" onclick="deleteAttendance('${esc(a.id)}')">🗑️</button>
+        </div>
+      ` : ""}
     </div>
   `).join("") : "<p style='color:var(--muted);'>오늘 출퇴근 기록이 없습니다.</p>";
 }
@@ -1120,13 +1547,15 @@ function doClockIn() {
   if (!currentUser) return openLoginModal();
   const existing = getActiveShiftRecord();
   if (existing) {
-    notify(`이미 출근 중입니다 (${existing.clockIn} 출근). 퇴근을 먼저 기록해 주세요.`);
+    notify(`이미 출근 중입니다 (${existing.clockIn}). 퇴근을 먼저 기록해 주세요.`);
     return;
   }
   const type = document.getElementById("attType").value;
   const subTarget = type === "대타" ? document.getElementById("attSubTarget").value : "";
   const note = document.getElementById("attNote").value.trim();
   const today = todayStr();
+  const rawIn = nowTimeStr();
+  const stdIn = normalizeOnTheHour(rawIn);
   const rec = {
     id: "att_" + Date.now(),
     date: today,
@@ -1134,8 +1563,10 @@ function doClockIn() {
     workerName: currentUser.name,
     type,
     subTarget,
-    clockIn: nowTimeStr(),
+    clockIn: stdIn,
     clockOut: "",
+    rawClockIn: rawIn,
+    rawClockOut: "",
     hours: 0,
     note
   };
@@ -1145,7 +1576,8 @@ function doClockIn() {
   pushSingleRow("Attendance", rec);
   updateHomeBadges();
   renderAttendanceScreen();
-  notify("출근이 기록되었습니다.");
+  notify(rawIn !== stdIn ? `출근 기록 완료 (${rawIn} → 정시 ${stdIn} 인정)` : `출근 기록 완료 (${stdIn})`);
+  checkUnreadHandoverBriefing();
 }
 
 function doClockOut() {
@@ -1155,20 +1587,104 @@ function doClockOut() {
     notify("진행 중인 출근 기록이 없습니다.");
     return;
   }
-  rec.clockOut = nowTimeStr();
-  const [ih, im] = rec.clockIn.split(":").map(Number);
-  const [oh, om] = rec.clockOut.split(":").map(Number);
-  let diffMin = (oh * 60 + om) - (ih * 60 + im);
-  if (diffMin < 0) diffMin += 1440;
-  rec.hours = Math.round((diffMin / 60) * 10) / 10;
+  const rawOut = nowTimeStr();
+  const stdOut = normalizeOnTheHour(rawOut);
+  rec.rawClockOut = rawOut;
+  rec.clockOut = stdOut;
+  rec.hours = calcWorkHours(rec.clockIn, rec.clockOut);
+  const finishedName = currentUser.name;
+  const finishedHours = rec.hours;
+
   saveDB();
-  syncTableToGoogle("Attendance", DB.attendance);
+  syncTableToGoogle("Attendance", DB.attendance).catch(() => {});
+
+  // 퇴근 완료 시 자동 로그아웃 후 다음 근무자 로그인 대기
+  currentUser = null;
+  refreshAdminVisibility();
   updateHomeBadges();
-  renderAttendanceScreen();
-  notify(`퇴근 완료 (총 ${rec.hours}시간)`);
+  go("home");
+  openLoginModal();
+  notify(`${finishedName}님 퇴근 완료 (${stdOut} 인정 · 총 ${finishedHours}시간) — 자동 로그아웃되었습니다.`);
 }
 
-// 2. 업무 체크 & 카메라 자동 압축
+function openAttendanceEditor(attId) {
+  if (!isAdmin()) return;
+  const existing = attId ? DB.attendance.find(a => a.id === attId) : null;
+  const dateVal = existing ? existing.date : todayStr();
+  const workerVal = existing ? existing.workerName : (DB.users[0] ? DB.users[0].name : "");
+  const typeVal = existing ? existing.type : "정규";
+  const subVal = existing ? (existing.subTarget || "") : "";
+  const inVal = existing ? existing.clockIn : "09:00";
+  const outVal = existing ? (existing.clockOut || "") : "18:00";
+  const noteVal = existing ? (existing.note || "") : "";
+
+  const userOpts = DB.users.map(u => `<option value="${esc(u.name)}" ${u.name === workerVal ? "selected" : ""}>${esc(u.name)}</option>`).join("");
+  const html = `
+    <div class="row">
+      <div><label>근무일</label><input type="date" id="edAttDate" class="input" value="${esc(dateVal)}" /></div>
+      <div><label>근무자</label><select id="edAttWorker">${userOpts}</select></div>
+    </div>
+    <div class="row">
+      <div>
+        <label>구분</label>
+        <select id="edAttType">
+          <option value="정규" ${typeVal === "정규" ? "selected" : ""}>정규</option>
+          <option value="대타" ${typeVal === "대타" ? "selected" : ""}>대타</option>
+        </select>
+      </div>
+      <div><label>대타 대상 (선택)</label><input id="edAttSub" class="input" value="${esc(subVal)}" placeholder="예: 김보성" /></div>
+    </div>
+    <div class="row">
+      <div><label>인정 출근 시각</label><input type="time" id="edAttIn" class="input" value="${esc(inVal)}" /></div>
+      <div><label>인정 퇴근 시각 (비우면 근무중)</label><input type="time" id="edAttOut" class="input" value="${esc(outVal)}" /></div>
+    </div>
+    <label>비고</label>
+    <input id="edAttNote" class="input" value="${esc(noteVal)}" placeholder="관리자 보정 사유 등" />
+  `;
+  openEditorModal(existing ? "출퇴근 기록 수정" : "출퇴근 기록 수동 추가", html, function() {
+    const d = document.getElementById("edAttDate").value || todayStr();
+    const w = document.getElementById("edAttWorker").value;
+    const tp = document.getElementById("edAttType").value;
+    const sub = tp === "대타" ? document.getElementById("edAttSub").value.trim() : "";
+    const cin = document.getElementById("edAttIn").value;
+    const cout = document.getElementById("edAttOut").value;
+    const nt = document.getElementById("edAttNote").value.trim();
+    const hrs = cout ? calcWorkHours(cin, cout) : 0;
+
+    if (existing) {
+      Object.assign(existing, {
+        date: d, dayOfWeek: getDayOfWeekKor(d), workerName: w, type: tp,
+        subTarget: sub, clockIn: cin, clockOut: cout, hours: hrs, note: nt
+      });
+    } else {
+      DB.attendance.unshift({
+        id: "att_" + Date.now(), date: d, dayOfWeek: getDayOfWeekKor(d),
+        workerName: w, type: tp, subTarget: sub, clockIn: cin, clockOut: cout,
+        rawClockIn: cin, rawClockOut: cout, hours: hrs, note: nt
+      });
+    }
+    saveDB();
+    syncTableToGoogle("Attendance", DB.attendance).catch(() => {});
+    closeEditorModal();
+    updateHomeBadges();
+    if (currentScreen === "attendance") renderAttendanceScreen();
+    if (currentScreen === "records") renderRecords();
+    notify("근무 기록이 저장되었습니다.");
+  });
+}
+
+function deleteAttendance(attId) {
+  if (!isAdmin()) return;
+  DB.attendance = DB.attendance.filter(a => a.id !== attId);
+  saveDB();
+  syncTableToGoogle("Attendance", DB.attendance).catch(() => {});
+  updateHomeBadges();
+  if (currentScreen === "attendance") renderAttendanceScreen();
+  if (currentScreen === "records") renderRecords();
+  notify("근무 기록이 삭제되었습니다.");
+}
+
+// 2. 업무 체크 & 사진 (공통 탭 + 로컬 영구 파일 저장 + 구글 드라이브/시트 자동 연동)
 function setCheckShift(shift, el) {
   currentShiftFilter = shift;
   document.querySelectorAll("#shiftTabs .tab").forEach(t => t.classList.remove("active"));
@@ -1188,30 +1704,48 @@ function renderChecklist() {
   document.getElementById("checklistProgressText").textContent = `${doneAll} / ${totalAll} (${pct}%)`;
   document.getElementById("checklistProgressBar").style.width = pct + "%";
 
+  const admin = isAdmin();
   const items = DB.tasks.filter(t => currentShiftFilter === "전체" || t.shift === currentShiftFilter);
   const html = items.map(t => {
     const log = findTodayTaskLog(today, t);
+    const displayImg = log ? (log.localPhotoUri || log.photoUrl || "") : "";
+    const hasLocal = Boolean(log && log.localPhotoUri);
+    const hasDrive = Boolean(log && log.photoUrl && log.photoUrl.startsWith("http"));
+
     return `
       <div class="card">
-        <div class="list-item" style="padding:0;">
-          <div>
-            <span class="badge" style="background:var(--primary);">${esc(t.shift)} ${esc(t.time)}</span>
+        <div class="list-item" style="padding:0;align-items:flex-start;">
+          <div style="flex:1;">
+            <span class="badge" style="background:${t.shift === '공통' ? 'var(--info)' : 'var(--primary)'};">${esc(t.shift)} ${esc(t.time)}</span>
             ${t.requirePhoto ? '<span class="badge badge-warn">사진필수</span>' : ''}
+            ${t.alarmEnabled !== false && t.ttsEnabled !== false ? '<span class="badge badge-info">🔊 TTS</span>' : ''}
             <div style="font-size:16px;font-weight:800;margin-top:6px;">${esc(t.title)}</div>
             ${log ? `<div style="font-size:12px;color:var(--primary-light);margin-top:4px;">✅ 완료: ${esc(log.doneTime)} (${esc(log.workerName)})</div>` : ''}
+            ${log && (hasLocal || hasDrive) ? `
+              <div style="margin-top:4px;display:flex;gap:5px;flex-wrap:wrap;">
+                ${hasLocal ? '<span class="badge badge-ok">📱 기기 로컬저장됨</span>' : ''}
+                ${hasDrive ? `<a href="${esc(log.photoUrl)}" style="text-decoration:none;"><span class="badge badge-info">☁️ 드라이브·시트 저장됨 ↗</span></a>` : (log.pendingDriveUpload ? '<span class="badge badge-warn">⏳ 드라이브 대기중</span>' : '')}
+              </div>
+            ` : ''}
           </div>
-          <div>
+          <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end;">
             ${t.requirePhoto
               ? `<button class="btn ${log ? 'btn-gray' : 'btn-accent'}" onclick="triggerTaskPhoto(${Number(t.id)})">${log ? '재촬영' : '📸 촬영'}</button>`
-              : `<button class="btn ${log ? 'btn-gray' : ''}" onclick="completeTask(${Number(t.id)}, '')">${log ? '완료됨' : '체크'}</button>`
+              : `<button class="btn ${log ? 'btn-gray' : ''}" onclick="completeTask(${Number(t.id)}, '', '', false)">${log ? '완료됨' : '체크'}</button>`
             }
+            ${admin ? `
+              <div style="display:flex;gap:4px;">
+                <button class="btn-xs" onclick="openTaskEditor(${Number(t.id)})">✏️ 수정</button>
+                <button class="btn-xs danger" onclick="deleteTask(${Number(t.id)})">🗑️</button>
+              </div>
+            ` : ''}
           </div>
         </div>
-        ${log && log.photoUrl ? `<img src="${esc(log.photoUrl)}" class="thumb" />` : ''}
+        ${displayImg ? `<img src="${esc(displayImg)}" class="thumb" />` : ''}
       </div>
     `;
   }).join("");
-  document.getElementById("checklistContainer").innerHTML = html || "<div class='card'>등록된 업무가 없습니다.</div>";
+  document.getElementById("checklistContainer").innerHTML = html || "<div class='card'>해당 시간대에 등록된 업무가 없습니다.</div>";
 }
 
 function triggerTaskPhoto(taskId) {
@@ -1246,34 +1780,52 @@ function compressImageFile(file, maxDim, quality, callback) {
 function handlePhotoSelected(e) {
   const file = e.target.files[0];
   if (!file || !pendingPhotoTaskId) return;
-  compressImageFile(file, 800, 0.65, function(compressedBase64) {
-    uploadPhotoAndComplete(pendingPhotoTaskId, compressedBase64);
+  compressImageFile(file, 920, 0.72, function(compressedBase64) {
+    saveAndUploadTaskPhoto(pendingPhotoTaskId, compressedBase64);
   });
 }
 
-async function uploadPhotoAndComplete(taskId, base64Data) {
-  const task = DB.tasks.find(t => t.id === taskId);
-  if (!task) return;
-  let finalUrl = base64Data;
+async function saveAndUploadTaskPhoto(taskId, base64Data) {
+  const task = DB.tasks.find(t => Number(t.id) === Number(taskId));
+  if (!task || !currentUser) return;
+  const fileName = `${todayStr().replace(/-/g, "")}_${task.shift}_${task.title}_${currentUser.name}_${Date.now() % 10000}.jpg`;
+
+  // 1단계: 기기 내부 저장소(filesDir/task_photos)에 영구 파일 저장
+  let localUri = "";
+  if (window.AndroidBridge && window.AndroidBridge.saveLocalPhoto) {
+    localUri = window.AndroidBridge.saveLocalPhoto(fileName, base64Data) || "";
+  }
+
+  // 2단계: 구글 드라이브 업로드 및 스프레드시트 기록
+  let driveUrl = "";
+  let pendingDrive = false;
   if (DB.gasUrl) {
     try {
-      const fileName = `${todayStr().replace(/-/g, "")}_${task.shift}_${task.title}_${currentUser.name}.jpg`;
       const res = await fetch(DB.gasUrl, {
         method: "POST",
         body: JSON.stringify({ action: "uploadPhoto", fileName, base64: base64Data })
       });
       const json = await res.json();
-      if (json.status === "ok" && json.photoUrl) finalUrl = json.photoUrl;
+      if (json.status === "ok" && json.photoUrl) {
+        driveUrl = json.photoUrl;
+      } else {
+        pendingDrive = true;
+      }
     } catch (err) {
-      notify("구글 드라이브 전송 실패(로컬에 임시 보관됨)");
+      pendingDrive = true;
+      notify("네트워크 오프라인: 기기에 먼저 저장되었으며 연결 시 구글 드라이브에 자동 업로드됩니다.");
     }
+  } else {
+    pendingDrive = Boolean(localUri);
   }
-  completeTask(taskId, finalUrl);
+
+  const fallbackPhotoUrl = driveUrl || (localUri ? "" : base64Data);
+  completeTask(taskId, fallbackPhotoUrl, localUri, pendingDrive);
 }
 
-function completeTask(taskId, photoUrl) {
+function completeTask(taskId, photoUrl, localPhotoUri, pendingDriveUpload) {
   if (!currentUser) return openLoginModal();
-  const task = DB.tasks.find(t => t.id === taskId);
+  const task = DB.tasks.find(t => Number(t.id) === Number(taskId));
   if (!task) return;
   const today = todayStr();
   DB.checklistLogs = DB.checklistLogs.filter(l => !(l.date === today && (String(l.taskId) === String(task.id) || l.taskTitle === task.title)));
@@ -1286,17 +1838,461 @@ function completeTask(taskId, photoUrl) {
     done: "완료",
     doneTime: nowTimeStr(),
     workerName: currentUser.name,
-    photoUrl: photoUrl || ""
+    photoUrl: photoUrl || "",
+    localPhotoUri: localPhotoUri || "",
+    pendingDriveUpload: Boolean(pendingDriveUpload)
   };
   DB.checklistLogs.unshift(log);
   saveDB();
   pushSingleRow("Checklist_Log", log);
   updateHomeBadges();
   renderChecklist();
-  notify("업무 체크 완료!");
+  notify(photoUrl && photoUrl.startsWith("http") ? "업무 완료 (로컬 + 구글 드라이브·시트 저장됨)" : "업무 체크 및 기기 저장 완료!");
 }
 
-// 3. 근무 규칙 (독서대)
+function openTaskEditor(taskId) {
+  if (!isAdmin()) return;
+  const existing = taskId != null ? DB.tasks.find(t => Number(t.id) === Number(taskId)) : null;
+  const shiftVal = existing ? existing.shift : (currentShiftFilter !== "전체" ? currentShiftFilter : "공통");
+  const timeVal = existing ? existing.time : "14:00";
+  const titleVal = existing ? existing.title : "";
+  const reqPhoto = existing ? Boolean(existing.requirePhoto) : true;
+  const alarmOn = existing ? existing.alarmEnabled !== false : true;
+  const ttsOn = existing ? existing.ttsEnabled !== false : true;
+  const ttsTxt = existing ? (existing.ttsText || "") : "";
+
+  const html = `
+    <div class="row">
+      <div>
+        <label>근무 구분</label>
+        <select id="edTaskShift">
+          <option value="공통" ${shiftVal === "공통" ? "selected" : ""}>공통</option>
+          <option value="오픈" ${shiftVal === "오픈" ? "selected" : ""}>오픈</option>
+          <option value="미들" ${shiftVal === "미들" ? "selected" : ""}>미들</option>
+          <option value="야간" ${shiftVal === "야간" ? "selected" : ""}>야간</option>
+        </select>
+      </div>
+      <div>
+        <label>알람 시각</label>
+        <input type="time" id="edTaskTime" class="input" value="${esc(timeVal)}" />
+      </div>
+    </div>
+    <label>업무명</label>
+    <input id="edTaskTitle" class="input" value="${esc(titleVal)}" placeholder="예: 유통기한 폐기 점검" />
+    <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+      <input type="checkbox" id="edTaskPhoto" ${reqPhoto ? "checked" : ""} /> 📸 사진 촬영 인증 필수
+    </label>
+    <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+      <input type="checkbox" id="edTaskAlarm" ${alarmOn ? "checked" : ""} /> 🔔 정시 알람 활성화
+    </label>
+    <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+      <input type="checkbox" id="edTaskTts" ${ttsOn ? "checked" : ""} /> 🔊 알람 시 TTS 음성으로 읽어주기
+    </label>
+    <label>커스텀 TTS 안내 문구 (비우면 업무명 자동 읽기)</label>
+    <input id="edTaskTtsText" class="input" value="${esc(ttsTxt)}" placeholder="예: 지금은 폐기 상품을 스캔하고 사진을 찍어주세요." />
+  `;
+  openEditorModal(existing ? "업무 및 알람 수정" : "새 업무 추가", html, function() {
+    const title = document.getElementById("edTaskTitle").value.trim();
+    if (!title) return notify("업무명을 입력해 주세요.");
+    const payload = {
+      shift: document.getElementById("edTaskShift").value,
+      time: document.getElementById("edTaskTime").value || "09:00",
+      title,
+      requirePhoto: document.getElementById("edTaskPhoto").checked,
+      alarmEnabled: document.getElementById("edTaskAlarm").checked,
+      ttsEnabled: document.getElementById("edTaskTts").checked,
+      ttsText: document.getElementById("edTaskTtsText").value.trim()
+    };
+    if (existing) {
+      Object.assign(existing, payload);
+    } else {
+      DB.tasks.push(Object.assign({ id: (Date.now() % 79999) + 10000 }, payload));
+    }
+    saveDB();
+    registerNativeAlarms();
+    syncTableToGoogle("Tasks", DB.tasks).catch(() => {});
+    closeEditorModal();
+    updateClockAndAlarm();
+    updateHomeBadges();
+    if (currentScreen === "checklist") renderChecklist();
+    if (currentScreen === "alarms") renderAlarmsScreen();
+    if (currentScreen === "admin") renderAdmin();
+    notify("업무 설정이 저장되었습니다.");
+  });
+}
+
+function deleteTask(id) {
+  if (!isAdmin()) return;
+  DB.tasks = DB.tasks.filter(t => Number(t.id) !== Number(id));
+  if (window.AndroidBridge && window.AndroidBridge.cancelAlarm) window.AndroidBridge.cancelAlarm(Number(id));
+  saveDB();
+  syncTableToGoogle("Tasks", DB.tasks).catch(() => {});
+  updateClockAndAlarm();
+  updateHomeBadges();
+  if (currentScreen === "checklist") renderChecklist();
+  if (currentScreen === "alarms") renderAlarmsScreen();
+  if (currentScreen === "admin") renderAdmin();
+}
+
+// 2-B. 알람 · TTS 설정 및 수동 알람
+function renderAlarmsScreen() {
+  const st = DB.settings || DEFAULT_DB.settings;
+  document.getElementById("ttsMasterToggle").checked = Boolean(st.ttsMaster);
+  document.getElementById("ttsVolRange").value = Number(st.ttsVolume || 85);
+  document.getElementById("ttsVolLabel").textContent = Number(st.ttsVolume || 85);
+  document.getElementById("ttsRepeatSelect").value = String(st.ttsRepeat || 1);
+  document.getElementById("ttsQuietToggle").checked = Boolean(st.quietEnabled);
+  document.getElementById("ttsQuietStart").value = st.quietStart || "00:00";
+  document.getElementById("ttsQuietEnd").value = st.quietEnd || "06:00";
+
+  document.getElementById("manualAlarmsList").innerHTML = DB.manualAlarms.length ? DB.manualAlarms.map(m => `
+    <div class="list-item">
+      <div style="flex:1;">
+        <span class="badge" style="background:${m.enabled ? 'var(--accent)' : '#9CA3AF'};">${m.repeatMode === 'once' ? '1회' : '매일'} ${esc(m.time)}</span>
+        ${m.ttsEnabled !== false ? '<span class="badge badge-info">🔊 TTS</span>' : ''}
+        <div style="font-size:15px;font-weight:800;margin-top:4px;">${esc(m.title)}</div>
+        ${m.ttsText ? `<div style="font-size:12px;color:var(--muted);margin-top:2px;">"${esc(m.ttsText)}"</div>` : ''}
+      </div>
+      <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+        <button class="btn-xs" onclick="speakTextNow('${esc(m.ttsText || (m.title + ' 시간입니다.'))}')">🔊</button>
+        <button class="btn-xs ${m.enabled ? 'primary' : ''}" onclick="toggleManualAlarm(${Number(m.id)})">${m.enabled ? '켜짐' : '꺼짐'}</button>
+        <button class="btn-xs" onclick="openManualAlarmEditor(${Number(m.id)})">✏️</button>
+        <button class="btn-xs danger" onclick="deleteManualAlarm(${Number(m.id)})">🗑️</button>
+      </div>
+    </div>
+  `).join("") : "<p style='color:var(--muted);margin:6px 0;'>등록된 수동 알람이 없습니다. 위 프리셋이나 [+ 수동 알람 추가]를 눌러 설정하세요.</p>";
+
+  const admin = isAdmin();
+  document.getElementById("routineAlarmAdminBtn").innerHTML = admin
+    ? `<button class="btn-xs primary" onclick="openTaskEditor(null)">➕ 정규 업무 추가</button>`
+    : "";
+
+  document.getElementById("routineAlarmsList").innerHTML = DB.tasks.map(t => `
+    <div class="list-item">
+      <div style="flex:1;">
+        <strong>[${esc(t.shift)} ${esc(t.time)}]</strong> ${esc(t.title)}
+      </div>
+      <div style="display:flex;gap:4px;align-items:center;">
+        <button class="btn-xs" onclick="speakTextNow('${esc(buildTaskSpeechText(t))}')">🔊</button>
+        <button class="btn-xs ${t.alarmEnabled !== false ? 'primary' : ''}" onclick="toggleRoutineTaskAlarm(${Number(t.id)})">${t.alarmEnabled !== false ? '알람 ON' : 'OFF'}</button>
+        ${admin ? `<button class="btn-xs" onclick="openTaskEditor(${Number(t.id)})">✏️</button>` : ''}
+      </div>
+    </div>
+  `).join("");
+}
+
+function saveTtsSettings() {
+  DB.settings.ttsMaster = document.getElementById("ttsMasterToggle").checked;
+  DB.settings.ttsVolume = Number(document.getElementById("ttsVolRange").value || 85);
+  DB.settings.ttsRepeat = Number(document.getElementById("ttsRepeatSelect").value || 1);
+  DB.settings.quietEnabled = document.getElementById("ttsQuietToggle").checked;
+  DB.settings.quietStart = document.getElementById("ttsQuietStart").value || "00:00";
+  DB.settings.quietEnd = document.getElementById("ttsQuietEnd").value || "06:00";
+  saveDB();
+  registerNativeAlarms();
+  updateHomeBadges();
+}
+
+function speakTextNow(text) {
+  const vol = Number(DB.settings.ttsVolume || 85);
+  const rep = Number(DB.settings.ttsRepeat || 1);
+  if (window.AndroidBridge && window.AndroidBridge.speakTts) {
+    window.AndroidBridge.speakTts(text, vol, rep);
+  } else if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ko-KR";
+    u.volume = Math.min(1, Math.max(0.1, vol / 100));
+    window.speechSynthesis.speak(u);
+  } else {
+    notify("TTS 미리듣기: " + text);
+  }
+}
+
+function previewTtsSample() {
+  speakTextNow("편의점 근무 런처 음성 알림 테스트입니다. 시간대별 필수 업무를 음성으로 안내해 드립니다.");
+}
+
+function stopTtsNow() {
+  if (window.AndroidBridge && window.AndroidBridge.stopTts) window.AndroidBridge.stopTts();
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+
+function addQuickTimerAlarm(addMinutes, title, ttsText) {
+  const d = new Date(Date.now() + addMinutes * 60000);
+  const hm = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  const item = {
+    id: (Date.now() % 79999) + 110000,
+    time: hm,
+    title,
+    ttsText,
+    repeatMode: "once",
+    enabled: true,
+    ttsEnabled: true
+  };
+  DB.manualAlarms.unshift(item);
+  saveDB();
+  registerNativeAlarms();
+  syncTableToGoogle("Manual_Alarms", DB.manualAlarms).catch(() => {});
+  updateClockAndAlarm();
+  updateHomeBadges();
+  renderAlarmsScreen();
+  notify(`${hm} (${addMinutes}분 후) 수동 TTS 알람이 설정되었습니다.`);
+}
+
+function addPresetFixedAlarm(hm, title, ttsText) {
+  const item = {
+    id: (Date.now() % 79999) + 110000,
+    time: hm,
+    title,
+    ttsText,
+    repeatMode: "daily",
+    enabled: true,
+    ttsEnabled: true
+  };
+  DB.manualAlarms.unshift(item);
+  saveDB();
+  registerNativeAlarms();
+  syncTableToGoogle("Manual_Alarms", DB.manualAlarms).catch(() => {});
+  updateClockAndAlarm();
+  updateHomeBadges();
+  renderAlarmsScreen();
+  notify(`매일 ${hm} [${title}] 알람이 추가되었습니다.`);
+}
+
+function openManualAlarmEditor(alarmId) {
+  const existing = alarmId != null ? DB.manualAlarms.find(m => Number(m.id) === Number(alarmId)) : null;
+  const timeVal = existing ? existing.time : nowTimeStr();
+  const repVal = existing ? existing.repeatMode : "once";
+  const titleVal = existing ? existing.title : "";
+  const ttsTxtVal = existing ? (existing.ttsText || "") : "";
+  const ttsOn = existing ? existing.ttsEnabled !== false : true;
+
+  const html = `
+    <div class="row">
+      <div><label>알람 시각</label><input type="time" id="edManTime" class="input" value="${esc(timeVal)}" /></div>
+      <div>
+        <label>반복 설정</label>
+        <select id="edManRepeat">
+          <option value="once" ${repVal === "once" ? "selected" : ""}>1회만 울림</option>
+          <option value="daily" ${repVal === "daily" ? "selected" : ""}>매일 반복</option>
+        </select>
+      </div>
+    </div>
+    <label>알람 제목</label>
+    <input id="edManTitle" class="input" value="${esc(titleVal)}" placeholder="예: 샌드위치 유통기한 확인" />
+    <label>읽어줄 TTS 음성 문구</label>
+    <textarea id="edManTtsText" rows="2" placeholder="비워두면 알람 제목을 음성으로 읽어줍니다.">${esc(ttsTxtVal)}</textarea>
+    <label style="display:flex;align-items:center;gap:8px;">
+      <input type="checkbox" id="edManTtsOn" ${ttsOn ? "checked" : ""} /> 🔊 TTS 음성 안내 사용
+    </label>
+  `;
+  openEditorModal(existing ? "수동 알람 수정" : "수동 알람 직접 추가", html, function() {
+    const title = document.getElementById("edManTitle").value.trim();
+    if (!title) return notify("알람 제목을 입력해 주세요.");
+    const payload = {
+      time: document.getElementById("edManTime").value || "12:00",
+      repeatMode: document.getElementById("edManRepeat").value,
+      title,
+      ttsText: document.getElementById("edManTtsText").value.trim(),
+      ttsEnabled: document.getElementById("edManTtsOn").checked,
+      enabled: true
+    };
+    if (existing) {
+      Object.assign(existing, payload);
+    } else {
+      DB.manualAlarms.unshift(Object.assign({ id: (Date.now() % 79999) + 110000 }, payload));
+    }
+    saveDB();
+    registerNativeAlarms();
+    syncTableToGoogle("Manual_Alarms", DB.manualAlarms).catch(() => {});
+    closeEditorModal();
+    updateClockAndAlarm();
+    updateHomeBadges();
+    renderAlarmsScreen();
+    notify("수동 알람이 저장되었습니다.");
+  });
+}
+
+function toggleManualAlarm(id) {
+  const m = DB.manualAlarms.find(x => Number(x.id) === Number(id));
+  if (!m) return;
+  m.enabled = !m.enabled;
+  saveDB();
+  registerNativeAlarms();
+  syncTableToGoogle("Manual_Alarms", DB.manualAlarms).catch(() => {});
+  updateClockAndAlarm();
+  updateHomeBadges();
+  renderAlarmsScreen();
+}
+
+function deleteManualAlarm(id) {
+  DB.manualAlarms = DB.manualAlarms.filter(x => Number(x.id) !== Number(id));
+  if (window.AndroidBridge && window.AndroidBridge.cancelAlarm) window.AndroidBridge.cancelAlarm(Number(id));
+  saveDB();
+  syncTableToGoogle("Manual_Alarms", DB.manualAlarms).catch(() => {});
+  updateClockAndAlarm();
+  updateHomeBadges();
+  renderAlarmsScreen();
+}
+
+function toggleRoutineTaskAlarm(id) {
+  const t = DB.tasks.find(x => Number(x.id) === Number(id));
+  if (!t) return;
+  t.alarmEnabled = (t.alarmEnabled === false);
+  saveDB();
+  registerNativeAlarms();
+  syncTableToGoogle("Tasks", DB.tasks).catch(() => {});
+  updateClockAndAlarm();
+  renderAlarmsScreen();
+}
+
+// 2-C. 교대 시재 점검 계산기 (50,000원 ~ 10원 전 권종)
+function renderCashScreen() {
+  const base = Number(DB.settings.baseCash || 150000);
+  document.getElementById("baseCashDisplay").textContent = base.toLocaleString("ko-KR") + "원";
+  document.getElementById("btnEditBaseCash").style.display = isAdmin() ? "inline-block" : "none";
+
+  const wrap = document.getElementById("cashDenomRows");
+  if (!wrap.dataset.built) {
+    wrap.innerHTML = CASH_DENOMS.map(d => `
+      <div class="cash-row">
+        <div style="font-weight:800;font-size:14px;">${d.label}</div>
+        <input type="number" inputmode="numeric" min="0" id="denom_${d.unit}" class="input" placeholder="0장/개" oninput="recalcCash()" />
+        <div class="cash-sub" id="sub_${d.unit}">0원</div>
+      </div>
+    `).join("");
+    wrap.dataset.built = "1";
+  }
+  recalcCash();
+  renderCashLogs();
+}
+
+function recalcCash() {
+  let sum = 0;
+  CASH_DENOMS.forEach(d => {
+    const el = document.getElementById("denom_" + d.unit);
+    const cnt = Math.max(0, parseInt(el && el.value ? el.value : "0", 10) || 0);
+    const sub = cnt * d.unit;
+    sum += sub;
+    const subEl = document.getElementById("sub_" + d.unit);
+    if (subEl) subEl.textContent = sub.toLocaleString("ko-KR") + "원";
+  });
+  const extra = Math.max(0, parseInt(document.getElementById("cashExtraAmt").value || "0", 10) || 0);
+  sum += extra;
+
+  const base = Number(DB.settings.baseCash || 150000);
+  const diff = sum - base;
+  document.getElementById("countedCashDisplay").textContent = sum.toLocaleString("ko-KR") + "원";
+  const diffEl = document.getElementById("diffCashDisplay");
+  if (diff === 0) {
+    diffEl.textContent = "0원 (정확히 일치 ✅)";
+    diffEl.style.color = "var(--primary)";
+  } else if (diff > 0) {
+    diffEl.textContent = "+" + diff.toLocaleString("ko-KR") + "원 (과잉)";
+    diffEl.style.color = "var(--info)";
+  } else {
+    diffEl.textContent = diff.toLocaleString("ko-KR") + "원 (부족 ⚠️)";
+    diffEl.style.color = "var(--danger)";
+  }
+  return { base, sum, diff };
+}
+
+function resetCashInputs() {
+  CASH_DENOMS.forEach(d => {
+    const el = document.getElementById("denom_" + d.unit);
+    if (el) el.value = "";
+  });
+  document.getElementById("cashExtraAmt").value = "";
+  document.getElementById("cashMemoInput").value = "";
+  recalcCash();
+}
+
+function editBaseCash() {
+  if (!isAdmin()) return;
+  const cur = Number(DB.settings.baseCash || 150000);
+  openEditorModal("포스(POS) 기준 시재금 설정", `
+    <label>기준 시재금 (원)</label>
+    <input type="number" inputmode="numeric" id="edBaseCash" class="input" value="${cur}" />
+  `, function() {
+    const v = parseInt(document.getElementById("edBaseCash").value || "0", 10);
+    if (isNaN(v) || v < 0) return notify("올바른 금액을 입력해 주세요.");
+    DB.settings.baseCash = v;
+    saveDB();
+    closeEditorModal();
+    renderCashScreen();
+    notify("기준 시재금이 변경되었습니다.");
+  });
+}
+
+function submitCashLog() {
+  if (!currentUser) return openLoginModal();
+  const { base, sum, diff } = recalcCash();
+  const parts = [];
+  CASH_DENOMS.forEach(d => {
+    const cnt = parseInt((document.getElementById("denom_" + d.unit) || {}).value || "0", 10) || 0;
+    if (cnt > 0) parts.push(`${d.label}×${cnt}`);
+  });
+  const extra = parseInt(document.getElementById("cashExtraAmt").value || "0", 10) || 0;
+  if (extra > 0) parts.push(`기타 ${extra.toLocaleString("ko-KR")}원`);
+  const note = document.getElementById("cashMemoInput").value.trim();
+
+  const log = {
+    id: "cash_" + Date.now(),
+    createdAt: new Date().toLocaleString("ko-KR"),
+    workerName: currentUser.name,
+    baseCash: base,
+    countedCash: sum,
+    diff,
+    breakdown: parts.join(", ") || "내역 없음",
+    note
+  };
+  DB.cashLogs.unshift(log);
+
+  // 차액이 있거나 메모가 있으면 인수인계에도 함께 기록
+  const diffStr = diff === 0 ? "정상 일치(0원)" : (diff > 0 ? `+${diff.toLocaleString("ko-KR")}원 과잉` : `${diff.toLocaleString("ko-KR")}원 부족`);
+  const ho = {
+    id: "h_" + Date.now(),
+    createdAt: log.createdAt,
+    author: currentUser.name,
+    type: diff === 0 ? "시재점검" : "시재차액",
+    content: `[시재 점검] 실사 ${sum.toLocaleString("ko-KR")}원 / 기준 ${base.toLocaleString("ko-KR")}원 (${diffStr})${note ? " · " + note : ""}`,
+    confirmedBy: diff === 0 ? (currentUser.name + " (" + nowTimeStr() + ")") : ""
+  };
+  DB.handover.unshift(ho);
+
+  saveDB();
+  pushSingleRow("Cash_Logs", log);
+  pushSingleRow("Handover", ho);
+  updateHomeBadges();
+  renderCashLogs();
+  notify("시재 점검 결과가 기록되었습니다.");
+}
+
+function renderCashLogs() {
+  const admin = isAdmin();
+  document.getElementById("cashLogsList").innerHTML = DB.cashLogs.slice(0, 15).map(c => `
+    <div class="list-item">
+      <div style="flex:1;">
+        <span class="badge" style="background:${Number(c.diff) === 0 ? 'var(--primary)' : 'var(--danger)'};">${Number(c.diff) === 0 ? '일치' : (Number(c.diff) > 0 ? '+' + Number(c.diff).toLocaleString('ko-KR') : Number(c.diff).toLocaleString('ko-KR')) + '원'}</span>
+        <span style="font-size:12px;color:var(--muted);">${esc(c.createdAt)} · ${esc(c.workerName)}</span>
+        <div style="font-size:14px;font-weight:700;margin-top:4px;">실사 ${Number(c.countedCash).toLocaleString("ko-KR")}원 (기준 ${Number(c.baseCash).toLocaleString("ko-KR")}원)</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px;">${esc(c.breakdown)}${c.note ? " · " + esc(c.note) : ""}</div>
+      </div>
+      ${admin ? `<button class="btn-xs danger" onclick="deleteCashLog('${esc(c.id)}')">🗑️</button>` : ''}
+    </div>
+  `).join("") || "<p style='color:var(--muted);'>아직 기록된 시재 점검 내역이 없습니다.</p>";
+}
+
+function deleteCashLog(id) {
+  if (!isAdmin()) return;
+  DB.cashLogs = DB.cashLogs.filter(c => c.id !== id);
+  saveDB();
+  syncTableToGoogle("Cash_Logs", DB.cashLogs).catch(() => {});
+  renderCashLogs();
+}
+
+// 3. 근무 규칙 (큰 글씨 매뉴얼 뷰어 + 관리자 현장 즉시 수정)
 function renderRules() {
   const cats = [...new Set(DB.rules.map(r => r.category))];
   if (!readerCategory || !cats.includes(readerCategory)) readerCategory = cats[0] || "";
@@ -1312,17 +2308,23 @@ function selectRuleCat(cat) {
   renderRules();
 }
 
+function getCurrentRuleItem() {
+  const list = DB.rules.filter(r => r.category === readerCategory);
+  if (!list.length) return null;
+  if (readerPageIdx >= list.length) readerPageIdx = 0;
+  if (readerPageIdx < 0) readerPageIdx = list.length - 1;
+  return list[readerPageIdx];
+}
+
 function showReaderPage() {
   const list = DB.rules.filter(r => r.category === readerCategory);
   if (!list.length) {
-    document.getElementById("readerTitle").textContent = "등록된 규칙 없음";
-    document.getElementById("readerBody").textContent = "관리자 설정에서 근무 규칙을 추가해 주세요.";
+    document.getElementById("readerTitle").textContent = "등록된 근무 규칙 없음";
+    document.getElementById("readerBody").textContent = "관리자가 상단 [+ 새 규칙] 버튼으로 근무 규칙을 추가할 수 있습니다.";
     document.getElementById("readerPager").textContent = "0 / 0";
     return;
   }
-  if (readerPageIdx >= list.length) readerPageIdx = 0;
-  if (readerPageIdx < 0) readerPageIdx = list.length - 1;
-  const item = list[readerPageIdx];
+  const item = getCurrentRuleItem();
   document.getElementById("readerTitle").textContent = `[${item.category}] ${item.title}`;
   const bodyEl = document.getElementById("readerBody");
   bodyEl.textContent = item.content;
@@ -1330,15 +2332,8 @@ function showReaderPage() {
   document.getElementById("readerPager").textContent = `${readerPageIdx + 1} / ${list.length}`;
 }
 
-function moveRulePage(delta) {
-  readerPageIdx += delta;
-  showReaderPage();
-}
-
-function changeReaderFont(delta) {
-  readerFontSize = Math.max(14, Math.min(34, readerFontSize + delta));
-  showReaderPage();
-}
+function moveRulePage(delta) { readerPageIdx += delta; showReaderPage(); }
+function changeReaderFont(delta) { readerFontSize = Math.max(14, Math.min(34, readerFontSize + delta)); showReaderPage(); }
 
 function toggleKeepScreen() {
   keepScreenOn = !keepScreenOn;
@@ -1353,8 +2348,65 @@ function exitReader() {
   go("home");
 }
 
-// 4. 진열대별 상품 리스트
-let selectedShelfId = "";
+function editCurrentRule() {
+  const item = getCurrentRuleItem();
+  if (!item) return openRuleEditor(null);
+  openRuleEditor(item.id);
+}
+
+function deleteCurrentRule() {
+  const item = getCurrentRuleItem();
+  if (!item) return;
+  deleteRule(item.id);
+}
+
+function openRuleEditor(ruleId) {
+  if (!isAdmin()) return;
+  const existing = ruleId ? DB.rules.find(r => r.id === ruleId) : null;
+  const catVal = existing ? existing.category : (readerCategory || "일반규칙");
+  const titleVal = existing ? existing.title : "";
+  const contentVal = existing ? existing.content : "";
+
+  openEditorModal(existing ? "근무 규칙 수정" : "새 근무 규칙 추가", `
+    <label>카테고리</label>
+    <input id="edRuleCat" class="input" value="${esc(catVal)}" placeholder="예: 폐기·물류, 포스 조작, 청소·위생" />
+    <label>규칙 제목</label>
+    <input id="edRuleTitle" class="input" value="${esc(titleVal)}" placeholder="규칙 제목" />
+    <label>상세 내용</label>
+    <textarea id="edRuleContent" rows="6" placeholder="규칙 상세 내용을 입력하세요.">${esc(contentVal)}</textarea>
+  `, function() {
+    const category = document.getElementById("edRuleCat").value.trim() || "기타";
+    const title = document.getElementById("edRuleTitle").value.trim();
+    const content = document.getElementById("edRuleContent").value.trim();
+    if (!title) return notify("규칙 제목을 입력해 주세요.");
+    if (existing) {
+      Object.assign(existing, { category, title, content, updatedAt: todayStr() });
+      readerCategory = category;
+    } else {
+      DB.rules.push({ id: "r_" + Date.now(), category, title, content, order: DB.rules.length + 1, updatedAt: todayStr() });
+      readerCategory = category;
+      readerPageIdx = DB.rules.filter(r => r.category === category).length - 1;
+    }
+    saveDB();
+    syncTableToGoogle("Rules", DB.rules).catch(() => {});
+    closeEditorModal();
+    if (currentScreen === "rules") renderRules();
+    if (currentScreen === "admin") renderAdmin();
+    notify("근무 규칙이 저장되었습니다.");
+  });
+}
+
+function deleteRule(id) {
+  if (!isAdmin()) return;
+  DB.rules = DB.rules.filter(r => r.id !== id);
+  saveDB();
+  syncTableToGoogle("Rules", DB.rules).catch(() => {});
+  if (currentScreen === "rules") renderRules();
+  if (currentScreen === "admin") renderAdmin();
+  notify("근무 규칙이 삭제되었습니다.");
+}
+
+// 4. 진열대 상품 리스트 (+ 관리자 현장 즉시 수정 & 사진 로컬/드라이브 저장)
 function renderShelves() {
   if ((!selectedShelfId || !DB.shelves.some(s => s.id === selectedShelfId)) && DB.shelves.length) {
     selectedShelfId = DB.shelves[0].id;
@@ -1367,12 +2419,13 @@ function renderShelves() {
     document.getElementById("shelfDetailCard").innerHTML = "등록된 진열대가 없습니다.";
     return;
   }
+  const dispImg = shelf.localImageUri || shelf.imageUrl || "";
   const productsHtml = String(shelf.products || "").split(/\r?\n/).filter(Boolean).map((p, idx) =>
     `<div class="list-item"><span><strong>${idx + 1}.</strong> ${esc(p)}</span></div>`
   ).join("");
   document.getElementById("shelfDetailCard").innerHTML = `
     <h3 style="margin-top:0;">${esc(shelf.name)}</h3>
-    ${shelf.imageUrl ? `<img src="${esc(shelf.imageUrl)}" class="thumb" />` : `<div style="padding:24px;text-align:center;background:#F3F4F6;border-radius:10px;color:var(--muted);">기준 진열 사진 미등록 (관리자 설정에서 추가)</div>`}
+    ${dispImg ? `<img src="${esc(dispImg)}" class="thumb" />` : `<div style="padding:24px;text-align:center;background:#F3F4F6;border-radius:10px;color:var(--muted);">기준 진열 사진 미등록</div>`}
     <div style="margin:12px 0;padding:10px;background:#FFF8E1;border-radius:8px;font-size:14px;"><strong>📌 진열 메모:</strong> ${esc(shelf.memo || "없음")}</div>
     <h4>진열 상품 리스트</h4>
     ${productsHtml || "<p style='color:var(--muted);'>등록된 상품이 없습니다.</p>"}
@@ -1380,7 +2433,102 @@ function renderShelves() {
 }
 function selectShelf(id) { selectedShelfId = id; renderShelves(); }
 
-// 5. 근무 기록 조회 & 출력
+function triggerShelfPhotoPick(targetInputId) {
+  shelfPhotoTargetInputId = targetInputId || "edShelfImg";
+  const input = document.getElementById("shelfPhotoInput");
+  input.value = "";
+  input.click();
+}
+
+function handleShelfPhotoSelected(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  compressImageFile(file, 920, 0.72, async function(base64) {
+    const imgInput = document.getElementById(shelfPhotoTargetInputId);
+    if (!imgInput) return;
+    let localUri = "";
+    if (window.AndroidBridge && window.AndroidBridge.saveLocalPhoto) {
+      localUri = window.AndroidBridge.saveLocalPhoto("shelf_" + Date.now() + ".jpg", base64) || "";
+    }
+    if (DB.gasUrl) {
+      try {
+        const res = await fetch(DB.gasUrl, {
+          method: "POST",
+          body: JSON.stringify({ action: "uploadPhoto", folder: "진열대_기준사진", fileName: "shelf_" + Date.now() + ".jpg", base64 })
+        });
+        const json = await res.json();
+        if (json.status === "ok" && json.photoUrl) {
+          imgInput.value = json.photoUrl;
+          imgInput.dataset.localUri = localUri;
+          notify("기준 사진이 로컬 및 구글 드라이브에 저장되었습니다.");
+          return;
+        }
+      } catch (err) {}
+    }
+    imgInput.value = localUri || base64;
+    imgInput.dataset.localUri = localUri;
+    notify("기준 사진이 첨부되었습니다.");
+  });
+}
+
+function openShelfEditor(shelfId) {
+  if (!isAdmin()) return;
+  const existing = shelfId ? DB.shelves.find(s => s.id === shelfId) : null;
+  const nameVal = existing ? existing.name : "";
+  const imgVal = existing ? (existing.imageUrl || existing.localImageUri || "") : "";
+  const prodVal = existing ? (existing.products || "") : "";
+  const memoVal = existing ? (existing.memo || "") : "";
+
+  openEditorModal(existing ? "진열대 수정" : "새 진열대 추가", `
+    <label>진열대 이름</label>
+    <input id="edShelfName" class="input" value="${esc(nameVal)}" placeholder="예: 음료 냉장고 1번" />
+    <label>기준 진열 사진</label>
+    <div class="row">
+      <input id="edShelfImg" class="input" value="${esc(imgVal)}" placeholder="사진 URL 또는 우측 촬영/첨부" style="margin-bottom:0;" />
+      <button class="btn btn-outline" style="flex:0 0 auto;padding:10px 12px;" onclick="triggerShelfPhotoPick('edShelfImg')">📸 첨부</button>
+    </div>
+    <div style="height:10px;"></div>
+    <label>진열 상품 목록 (줄바꿈으로 구분)</label>
+    <textarea id="edShelfProd" rows="5" placeholder="한 줄에 하나씩 상품명을 입력">${esc(prodVal)}</textarea>
+    <label>진열 특이사항 메모</label>
+    <input id="edShelfMemo" class="input" value="${esc(memoVal)}" placeholder="예: 행사 가격표 위치 확인" />
+  `, function() {
+    const name = document.getElementById("edShelfName").value.trim();
+    if (!name) return notify("진열대 이름을 입력해 주세요.");
+    const imgEl = document.getElementById("edShelfImg");
+    const imageUrl = imgEl.value.trim();
+    const localImageUri = imgEl.dataset.localUri || (existing ? existing.localImageUri : "") || "";
+    const products = document.getElementById("edShelfProd").value.trim();
+    const memo = document.getElementById("edShelfMemo").value.trim();
+
+    if (existing) {
+      Object.assign(existing, { name, imageUrl, localImageUri, products, memo });
+    } else {
+      const newId = "s_" + Date.now();
+      DB.shelves.push({ id: newId, name, imageUrl, localImageUri, products, memo });
+      selectedShelfId = newId;
+    }
+    saveDB();
+    syncTableToGoogle("Shelves", DB.shelves).catch(() => {});
+    closeEditorModal();
+    if (currentScreen === "shelves") renderShelves();
+    if (currentScreen === "admin") renderAdmin();
+    notify("진열대 정보가 저장되었습니다.");
+  });
+}
+
+function deleteShelf(id) {
+  if (!isAdmin() || !id) return;
+  DB.shelves = DB.shelves.filter(s => s.id !== id);
+  if (selectedShelfId === id) selectedShelfId = DB.shelves[0] ? DB.shelves[0].id : "";
+  saveDB();
+  syncTableToGoogle("Shelves", DB.shelves).catch(() => {});
+  if (currentScreen === "shelves") renderShelves();
+  if (currentScreen === "admin") renderAdmin();
+  notify("진열대가 삭제되었습니다.");
+}
+
+// 5. 근무 기록 조회 & 관리자 직접 보정
 function initRecordsScreen() {
   const m = document.getElementById("recMonth");
   if (!m.value) m.value = todayStr().slice(0, 7);
@@ -1401,17 +2549,36 @@ function renderRecords() {
   const worker = document.getElementById("recWorkerFilter").value;
   let rows = DB.attendance.filter(a => String(a.date || "").startsWith(month));
   if (worker !== "ALL") rows = rows.filter(a => a.workerName === worker);
+  const admin = isAdmin();
 
   const out = document.getElementById("recordsOutput");
   if (recordMode === "monthly") {
     out.innerHTML = `
-      <h3 style="margin-top:0;">${esc(month)} 월별 전체 근무 기록</h3>
-      <table>
-        <thead><tr><th>날짜</th><th>요일</th><th>근무자</th><th>구분</th><th>출근</th><th>퇴근</th><th>시간</th></tr></thead>
-        <tbody>
-          ${rows.map(r => `<tr><td>${esc(r.date)}</td><td>${esc(r.dayOfWeek)}</td><td>${esc(r.workerName)}</td><td>${esc(r.type)}${r.subTarget ? "(" + esc(r.subTarget) + ")" : ""}</td><td>${esc(r.clockIn)}</td><td>${esc(r.clockOut || "-")}</td><td>${Number(r.hours || 0)}h</td></tr>`).join("") || "<tr><td colspan='7'>기록 없음</td></tr>"}
-        </tbody>
-      </table>
+      <h3 style="margin-top:0;">${esc(month)} 월별 전체 근무 기록 (정시 ±15분 표준보정 반영)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>날짜</th><th>요일</th><th>근무자</th><th>구분</th><th>출근(인정)</th><th>퇴근(인정)</th><th>시간</th>
+              ${admin ? '<th class="admin-only-col">관리</th>' : ''}
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td>${esc(r.date.slice(5))}</td>
+                <td>${esc(r.dayOfWeek)}</td>
+                <td><strong>${esc(r.workerName)}</strong></td>
+                <td>${esc(r.type)}${r.subTarget ? "(" + esc(r.subTarget) + ")" : ""}</td>
+                <td>${esc(r.clockIn)}${r.rawClockIn && r.rawClockIn !== r.clockIn ? `<div style="font-size:10.5px;color:var(--muted);">실제 ${esc(r.rawClockIn)}</div>` : ""}</td>
+                <td>${esc(r.clockOut || "근무중")}${r.rawClockOut && r.rawClockOut !== r.clockOut ? `<div style="font-size:10.5px;color:var(--muted);">실제 ${esc(r.rawClockOut)}</div>` : ""}</td>
+                <td><strong>${Number(r.hours || 0)}h</strong></td>
+                ${admin ? `<td class="admin-only-col"><button class="btn-xs" onclick="openAttendanceEditor('${esc(r.id)}')">수정</button></td>` : ''}
+              </tr>
+            `).join("") || `<tr><td colspan="${admin ? 8 : 7}">기록 없음</td></tr>`}
+          </tbody>
+        </table>
+      </div>
     `;
   } else if (recordMode === "personal") {
     const map = {};
@@ -1461,7 +2628,7 @@ function printRecords() {
   }
 }
 
-// 6. 인수인계 & 소모품
+// 6. 인수인계 & 소모품 (+ 관리자 현장 즉시 수정/삭제)
 function reportConsumable(itemName) {
   if (!currentUser) return openLoginModal();
   const rec = {
@@ -1488,7 +2655,7 @@ function addHandover() {
     id: "h_" + Date.now(),
     createdAt: new Date().toLocaleString("ko-KR"),
     author: currentUser.name,
-    type: "인수인계",
+    type: isAdmin() ? "관리자공지" : "인수인계",
     content: txt,
     confirmedBy: ""
   };
@@ -1498,7 +2665,7 @@ function addHandover() {
   pushSingleRow("Handover", rec);
   updateHomeBadges();
   renderHandover();
-  notify("인수인계가 등록되었습니다.");
+  notify("전달사항이 등록되었습니다.");
 }
 
 function confirmHandover(id) {
@@ -1507,31 +2674,72 @@ function confirmHandover(id) {
   if (item) {
     item.confirmedBy = currentUser.name + " (" + nowTimeStr() + ")";
     saveDB();
-    syncTableToGoogle("Handover", DB.handover);
+    syncTableToGoogle("Handover", DB.handover).catch(() => {});
     updateHomeBadges();
     renderHandover();
   }
 }
 
+function openHandoverEditor(id) {
+  if (!isAdmin()) return;
+  const item = DB.handover.find(h => h.id === id);
+  if (!item) return;
+  openEditorModal("전달사항 수정", `
+    <label>내용</label>
+    <textarea id="edHoContent" rows="4">${esc(item.content)}</textarea>
+    <label style="display:flex;align-items:center;gap:8px;">
+      <input type="checkbox" id="edHoResetConfirm" /> 미확인 상태로 되돌리기 (다음 근무자에게 브리핑 다시 띄움)
+    </label>
+  `, function() {
+    const c = document.getElementById("edHoContent").value.trim();
+    if (!c) return notify("내용을 입력해 주세요.");
+    item.content = c;
+    if (document.getElementById("edHoResetConfirm").checked) item.confirmedBy = "";
+    saveDB();
+    syncTableToGoogle("Handover", DB.handover).catch(() => {});
+    closeEditorModal();
+    updateHomeBadges();
+    renderHandover();
+    notify("전달사항이 수정되었습니다.");
+  });
+}
+
+function deleteHandover(id) {
+  if (!isAdmin()) return;
+  DB.handover = DB.handover.filter(h => h.id !== id);
+  saveDB();
+  syncTableToGoogle("Handover", DB.handover).catch(() => {});
+  updateHomeBadges();
+  renderHandover();
+}
+
 function renderHandover() {
+  const admin = isAdmin();
   document.getElementById("handoverList").innerHTML = DB.handover.map(h => `
     <div class="list-item">
       <div style="flex:1;">
-        <span class="badge" style="background:${h.type === '소모품부족' ? 'var(--danger)' : 'var(--primary)'};">${esc(h.type)}</span>
+        <span class="badge" style="background:${h.type === '소모품부족' || h.type === '시재차액' ? 'var(--danger)' : (h.type === '관리자공지' ? 'var(--accent)' : 'var(--primary)')};">${esc(h.type)}</span>
         <span style="font-size:12px;color:var(--muted);">${esc(h.createdAt)} · ${esc(h.author)}</span>
         <div style="margin-top:6px;font-size:15px;">${esc(h.content)}</div>
         ${h.confirmedBy ? `<div style="font-size:12px;color:var(--primary-light);margin-top:4px;">✅ 확인: ${esc(h.confirmedBy)}</div>` : ''}
       </div>
-      ${!h.confirmedBy ? `<button class="btn btn-outline" onclick="confirmHandover('${esc(h.id)}')">확인</button>` : ''}
+      <div style="display:flex;gap:4px;align-items:center;">
+        ${!h.confirmedBy ? `<button class="btn-xs primary" onclick="confirmHandover('${esc(h.id)}')">확인</button>` : ''}
+        ${admin ? `
+          <button class="btn-xs" onclick="openHandoverEditor('${esc(h.id)}')">✏️</button>
+          <button class="btn-xs danger" onclick="deleteHandover('${esc(h.id)}')">🗑️</button>
+        ` : ''}
+      </div>
     </div>
   `).join("") || "<p style='color:var(--muted);'>등록된 전달사항이 없습니다.</p>";
 }
 
-// 7. 구글 시트/드라이브 양방향 연동
+// 7. 구글 드라이브 & 시트 양방향 자동 동기화 (+ 오프라인 촬영 사진 자동 재업로드)
 function renderSyncScreen() {
   document.getElementById("gasUrlInput").value = DB.gasUrl || "";
-  const ver = (window.AndroidBridge && window.AndroidBridge.getAppVersion) ? window.AndroidBridge.getAppVersion() : "Web Preview 1.1.0";
+  const ver = (window.AndroidBridge && window.AndroidBridge.getAppVersion) ? window.AndroidBridge.getAppVersion() : "Web Preview 1.2.0";
   document.getElementById("appVersionInfo").textContent = `앱 버전: ${ver} | 로컬 스키마: v${SCHEMA_VERSION} | 패키지: com.cvs.stafflauncher`;
+  document.getElementById("syncAdminDeviceCard").style.display = isAdmin() ? "block" : "none";
 }
 
 function saveGasUrl() {
@@ -1539,6 +2747,7 @@ function saveGasUrl() {
   saveDB();
   updateTopBar();
   notify("구글 웹 앱 URL이 저장되었습니다.");
+  if (DB.gasUrl) triggerBackgroundAutoSync(true);
 }
 
 async function pushSingleRow(sheet, data) {
@@ -1560,28 +2769,65 @@ async function syncTableToGoogle(sheet, rows) {
   if (!res.ok) throw new Error("HTTP " + res.status);
 }
 
+async function retryPendingLocalPhotoUploads() {
+  if (!DB.gasUrl || !window.AndroidBridge || !window.AndroidBridge.readLocalPhotoBase64) return 0;
+  let uploaded = 0;
+  for (const log of DB.checklistLogs) {
+    if (log.pendingDriveUpload && log.localPhotoUri && (!log.photoUrl || !log.photoUrl.startsWith("http"))) {
+      const b64 = window.AndroidBridge.readLocalPhotoBase64(log.localPhotoUri);
+      if (!b64) continue;
+      try {
+        const fname = `${String(log.date || "").replace(/-/g, "")}_${log.shift}_${log.taskTitle}_${log.workerName}.jpg`;
+        const res = await fetch(DB.gasUrl, {
+          method: "POST",
+          body: JSON.stringify({ action: "uploadPhoto", fileName: fname, base64: b64 })
+        });
+        const json = await res.json();
+        if (json.status === "ok" && json.photoUrl) {
+          log.photoUrl = json.photoUrl;
+          log.pendingDriveUpload = false;
+          uploaded++;
+        }
+      } catch (e) {
+        break;
+      }
+    }
+  }
+  if (uploaded > 0) saveDB();
+  return uploaded;
+}
+
 async function syncAllToGoogle() {
   if (!DB.gasUrl) return notify("먼저 Google Apps Script URL을 입력해 주세요.");
-  document.getElementById("syncStatusMsg").textContent = "구글 스프레드시트로 업로드 중...";
+  const msgEl = document.getElementById("syncStatusMsg");
+  if (msgEl) msgEl.textContent = "미업로드 로컬 사진 및 전체 시트 동기화 중...";
   try {
+    const retried = await retryPendingLocalPhotoUploads();
     await syncTableToGoogle("Users", DB.users);
     await syncTableToGoogle("Tasks", DB.tasks);
+    await syncTableToGoogle("Manual_Alarms", DB.manualAlarms);
     await syncTableToGoogle("Attendance", DB.attendance);
     await syncTableToGoogle("Checklist_Log", DB.checklistLogs);
+    await syncTableToGoogle("Cash_Logs", DB.cashLogs);
     await syncTableToGoogle("Rules", DB.rules);
     await syncTableToGoogle("Shelves", DB.shelves);
     await syncTableToGoogle("Handover", DB.handover);
-    document.getElementById("syncStatusMsg").textContent = "✅ 시트 업로드 완료: " + new Date().toLocaleString("ko-KR");
-    notify("구글 시트 내보내기 완료!");
+    if (msgEl) msgEl.textContent = `✅ 전체 시트 업로드 완료 (${new Date().toLocaleString("ko-KR")}${retried ? ` · 사진 ${retried}건 추가 백업` : ""})`;
+    notify("구글 드라이브·시트 내보내기 완료!");
   } catch (e) {
-    document.getElementById("syncStatusMsg").textContent = "❌ 업로드 실패: 네트워크 또는 URL을 확인해 주세요.";
+    if (msgEl) msgEl.textContent = "❌ 업로드 실패: 네트워크 또는 Apps Script URL을 확인해 주세요.";
   }
 }
 
-async function pullAllFromGoogle() {
-  if (!DB.gasUrl) return notify("먼저 Google Apps Script URL을 입력해 주세요.");
-  document.getElementById("syncStatusMsg").textContent = "구글 스프레드시트에서 데이터를 불러오는 중...";
+async function pullAllFromGoogle(silent) {
+  if (!DB.gasUrl) {
+    if (!silent) notify("먼저 Google Apps Script URL을 입력해 주세요.");
+    return;
+  }
+  const msgEl = document.getElementById("syncStatusMsg");
+  if (!silent && msgEl) msgEl.textContent = "구글 스프레드시트에서 최신 데이터를 불러오는 중...";
   try {
+    await retryPendingLocalPhotoUploads();
     const res = await fetch(DB.gasUrl);
     const json = await res.json();
     if (json.status !== "ok") throw new Error(json.message || "Sync error");
@@ -1595,35 +2841,79 @@ async function pullAllFromGoogle() {
         defaultShift: String(u.defaultShift || "오픈"),
         active: u.active === true || String(u.active).toLowerCase() === "true"
       }));
+      if (currentUser) {
+        const refreshed = DB.users.find(u => u.id === currentUser.id && u.active);
+        if (refreshed) currentUser = refreshed;
+      }
     }
     if (Array.isArray(json.Tasks) && json.Tasks.length) {
       DB.tasks = json.Tasks.map(t => ({
         id: Number(t.id) || (Date.now() % 100000),
-        shift: String(t.shift || "오픈"),
+        shift: String(t.shift || "공통"),
         time: String(t.time || "09:00"),
         title: String(t.title || ""),
-        requirePhoto: t.requirePhoto === true || String(t.requirePhoto).toLowerCase() === "true"
+        requirePhoto: t.requirePhoto === true || String(t.requirePhoto).toLowerCase() === "true",
+        alarmEnabled: t.alarmEnabled === undefined || t.alarmEnabled === "" ? true : (t.alarmEnabled === true || String(t.alarmEnabled).toLowerCase() === "true"),
+        ttsEnabled: t.ttsEnabled === undefined || t.ttsEnabled === "" ? true : (t.ttsEnabled === true || String(t.ttsEnabled).toLowerCase() === "true"),
+        ttsText: String(t.ttsText || "")
       }));
     }
-    if (Array.isArray(json.Attendance)) DB.attendance = json.Attendance;
-    if (Array.isArray(json.Checklist_Log)) DB.checklistLogs = json.Checklist_Log;
+    if (Array.isArray(json.Manual_Alarms) && json.Manual_Alarms.length) {
+      DB.manualAlarms = json.Manual_Alarms.map(m => ({
+        id: Number(m.id) || (Date.now() % 100000),
+        time: String(m.time || "12:00"),
+        title: String(m.title || ""),
+        ttsText: String(m.ttsText || ""),
+        repeatMode: String(m.repeatMode || "once"),
+        enabled: m.enabled === true || String(m.enabled).toLowerCase() === "true",
+        ttsEnabled: m.ttsEnabled === undefined || m.ttsEnabled === "" ? true : (m.ttsEnabled === true || String(m.ttsEnabled).toLowerCase() === "true")
+      }));
+    }
+    if (Array.isArray(json.Attendance) && json.Attendance.length) DB.attendance = json.Attendance;
+    if (Array.isArray(json.Checklist_Log) && json.Checklist_Log.length) {
+      // 기존 기기에 저장된 localPhotoUri 보존 병합
+      const localMap = {};
+      DB.checklistLogs.forEach(l => { if (l.id && l.localPhotoUri) localMap[l.id] = l.localPhotoUri; });
+      DB.checklistLogs = json.Checklist_Log.map(l => Object.assign({}, l, { localPhotoUri: localMap[l.id] || l.localPhotoUri || "" }));
+    }
+    if (Array.isArray(json.Cash_Logs) && json.Cash_Logs.length) DB.cashLogs = json.Cash_Logs;
     if (Array.isArray(json.Rules) && json.Rules.length) DB.rules = json.Rules;
-    if (Array.isArray(json.Shelves) && json.Shelves.length) DB.shelves = json.Shelves;
-    if (Array.isArray(json.Handover)) DB.handover = json.Handover;
+    if (Array.isArray(json.Shelves) && json.Shelves.length) {
+      const shelfLocalMap = {};
+      DB.shelves.forEach(s => { if (s.id && s.localImageUri) shelfLocalMap[s.id] = s.localImageUri; });
+      DB.shelves = json.Shelves.map(s => Object.assign({}, s, { localImageUri: shelfLocalMap[s.id] || s.localImageUri || "" }));
+    }
+    if (Array.isArray(json.Handover) && json.Handover.length) DB.handover = json.Handover;
 
     saveDB();
     registerNativeAlarms();
+    updateClockAndAlarm();
+    refreshAdminVisibility();
     updateHomeBadges();
-    document.getElementById("syncStatusMsg").textContent = "✅ 시트 불러오기 완료: " + new Date().toLocaleString("ko-KR");
-    notify("구글 시트 데이터 동기화 완료!");
+    lastAutoSyncMs = Date.now();
+    if (!silent && msgEl) {
+      msgEl.textContent = "✅ 시트 최신 데이터 반영 완료: " + new Date().toLocaleString("ko-KR");
+      notify("구글 시트 동기화 완료!");
+    }
   } catch (e) {
-    document.getElementById("syncStatusMsg").textContent = "❌ 불러오기 실패: Apps Script 배포 설정(모든 사용자 액세스)과 URL을 확인해 주세요.";
+    if (!silent && msgEl) {
+      msgEl.textContent = "❌ 불러오기 실패: Apps Script 배포 권한(모든 사용자)과 URL을 확인해 주세요.";
+    }
   }
 }
 
-// 8. 관리자 설정 (CRUD)
+function triggerBackgroundAutoSync(force) {
+  if (!DB.gasUrl) return;
+  if (!force && Date.now() - lastAutoSyncMs < 90000) return;
+  pullAllFromGoogle(true);
+}
+
+// 8. 관리자 통합 설정 (최초 관리자 PIN 변경 + 인라인 수정 포함)
 function openAdminScreen() {
-  if (!currentUser || currentUser.role !== "admin") return notify("관리자 권한이 필요합니다.");
+  if (!isAdmin()) {
+    notify("관리자 권한이 필요합니다.");
+    return openLoginModal();
+  }
   go("admin");
 }
 
@@ -1634,57 +2924,101 @@ function setAdminTab(tab, el) {
   renderAdmin();
 }
 
-function triggerShelfPhotoPick() {
-  const input = document.getElementById("shelfPhotoInput");
-  input.value = "";
-  input.click();
-}
+function openUserEditor(userId) {
+  if (!isAdmin()) return;
+  const existing = userId ? DB.users.find(u => u.id === userId) : null;
+  const nameVal = existing ? existing.name : "";
+  const pinVal = existing ? existing.pin : "1234";
+  const roleVal = existing ? existing.role : "staff";
+  const shiftVal = existing ? existing.defaultShift : "오픈";
+  const isPrimaryAdmin = existing && existing.id === "u_admin";
 
-function handleShelfPhotoSelected(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  compressImageFile(file, 800, 0.65, async function(base64) {
-    const imgInput = document.getElementById("newSImg");
-    if (!imgInput) return;
-    if (DB.gasUrl) {
-      try {
-        const res = await fetch(DB.gasUrl, {
-          method: "POST",
-          body: JSON.stringify({ action: "uploadPhoto", folder: "진열대_기준사진", fileName: "shelf_" + Date.now() + ".jpg", base64 })
-        });
-        const json = await res.json();
-        if (json.status === "ok" && json.photoUrl) {
-          imgInput.value = json.photoUrl;
-          notify("기준 사진이 구글 드라이브에 업로드되었습니다.");
-          return;
-        }
-      } catch (err) {}
+  openEditorModal(existing ? (isPrimaryAdmin ? "기본 관리자 이름 · 비밀번호(PIN) 변경" : "근무자 정보 · PIN 수정") : "신규 근무자 등록", `
+    <label>이름</label>
+    <input id="edUserName" class="input" value="${esc(nameVal)}" placeholder="이름 입력" />
+    <label>로그인 PIN 번호 (4~8자리 숫자 권장)</label>
+    <input id="edUserPin" type="text" inputmode="numeric" maxlength="8" class="input" value="${esc(pinVal)}" placeholder="새 PIN 번호 입력" />
+    <div class="row">
+      <div>
+        <label>권한</label>
+        <select id="edUserRole" ${isPrimaryAdmin ? "disabled" : ""}>
+          <option value="staff" ${roleVal === "staff" ? "selected" : ""}>근무자</option>
+          <option value="admin" ${roleVal === "admin" ? "selected" : ""}>관리자</option>
+        </select>
+      </div>
+      <div>
+        <label>기본 근무조</label>
+        <select id="edUserShift">
+          <option value="공통" ${shiftVal === "공통" ? "selected" : ""}>공통</option>
+          <option value="오픈" ${shiftVal === "오픈" ? "selected" : ""}>오픈</option>
+          <option value="미들" ${shiftVal === "미들" ? "selected" : ""}>미들</option>
+          <option value="야간" ${shiftVal === "야간" ? "selected" : ""}>야간</option>
+        </select>
+      </div>
+    </div>
+  `, function() {
+    const name = document.getElementById("edUserName").value.trim();
+    const pin = document.getElementById("edUserPin").value.trim();
+    if (!name) return notify("이름을 입력해 주세요.");
+    if (!pin || pin.length < 4) return notify("PIN 번호를 4자리 이상 입력해 주세요.");
+    const role = isPrimaryAdmin ? "admin" : document.getElementById("edUserRole").value;
+    const defaultShift = document.getElementById("edUserShift").value;
+
+    if (existing) {
+      Object.assign(existing, { name, pin, role, defaultShift });
+      if (currentUser && currentUser.id === existing.id) currentUser = existing;
+    } else {
+      DB.users.push({ id: "u_" + Date.now(), name, pin, role, defaultShift, active: true });
     }
-    imgInput.value = base64;
-    notify("기준 사진이 첨부되었습니다.");
+    saveDB();
+    syncTableToGoogle("Users", DB.users).catch(() => {});
+    closeEditorModal();
+    refreshAdminVisibility();
+    updateHomeBadges();
+    if (currentScreen === "admin") renderAdmin();
+    notify("근무자 및 PIN 정보가 저장되었습니다.");
   });
 }
 
+function toggleUserActive(id) {
+  if (!isAdmin()) return;
+  const u = DB.users.find(x => x.id === id);
+  if (!u) return;
+  if (u.id === "u_admin") return notify("기본 관리자 계정은 숨길 수 없습니다. [수정] 버튼으로 이름과 PIN을 변경하세요.");
+  u.active = !u.active;
+  saveDB();
+  syncTableToGoogle("Users", DB.users).catch(() => {});
+  renderAdmin();
+}
+
 function renderAdmin() {
+  if (!isAdmin()) return;
   const box = document.getElementById("adminBody");
   if (adminTab === "users") {
     box.innerHTML = `
-      <div class="card">
-        <h3 style="margin-top:0;">근무자 신규 등록</h3>
-        <input id="newUName" class="input" placeholder="이름" />
-        <div class="row">
-          <input id="newUPin" class="input" maxlength="4" placeholder="PIN 4자리" />
-          <select id="newURole"><option value="staff">근무자</option><option value="admin">관리자</option></select>
-          <select id="newUShift"><option value="오픈">오픈</option><option value="미들">미들</option><option value="야간">야간</option></select>
+      <div class="card" style="background:#F0FDF4;border-color:#86EFAC;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>
+            <strong>🔐 관리자 비밀번호 &amp; 근무자 관리</strong>
+            <div style="font-size:12.5px;color:#166534;margin-top:2px;">기본 관리자(초기 0000)를 포함한 모든 계정의 이름과 PIN을 바로 수정할 수 있습니다.</div>
+          </div>
+          <button class="btn" onclick="openUserEditor(null)">➕ 근무자 추가</button>
         </div>
-        <button class="btn" style="width:100%;" onclick="addUser()">근무자 추가</button>
       </div>
       <div class="card">
-        <h3 style="margin-top:0;">등록된 근무자 목록</h3>
+        <h3 style="margin-top:0;">등록된 계정 목록</h3>
         ${DB.users.map(u => `
           <div class="list-item">
-            <div><strong>${esc(u.name)}</strong> (${u.role === 'admin' ? '관리자' : esc(u.defaultShift)}) · PIN: ${esc(u.pin)} ${u.active ? '' : '<span style="color:red;">[퇴사/숨김]</span>'}</div>
-            ${u.id !== 'u_admin' ? `<button class="btn btn-danger" style="padding:6px 10px;font-size:13px;" onclick="toggleUserActive('${esc(u.id)}')">${u.active ? '숨김' : '복구'}</button>` : '<span class="badge" style="background:var(--primary);">기본</span>'}
+            <div style="flex:1;">
+              <strong>${esc(u.name)}</strong>
+              <span class="badge" style="background:${u.role === 'admin' ? 'var(--primary)' : '#6B7280'};">${u.role === 'admin' ? '관리자' : esc(u.defaultShift)}</span>
+              ${u.id === 'u_admin' && String(u.pin) === '0000' ? '<span class="badge badge-danger">초기PIN 변경권장</span>' : ''}
+              <div style="font-size:12.5px;color:var(--muted);margin-top:3px;">현재 PIN: <strong>${esc(u.pin)}</strong> ${u.active ? '' : '· <span style="color:var(--danger);">[퇴사/숨김됨]</span>'}</div>
+            </div>
+            <div style="display:flex;gap:5px;">
+              <button class="btn-xs primary" onclick="openUserEditor('${esc(u.id)}')">✏️ 수정/PIN변경</button>
+              ${u.id !== 'u_admin' ? `<button class="btn-xs danger" onclick="toggleUserActive('${esc(u.id)}')">${u.active ? '숨김' : '복구'}</button>` : ''}
+            </div>
           </div>
         `).join("")}
       </div>
@@ -1692,20 +3026,22 @@ function renderAdmin() {
   } else if (adminTab === "tasks") {
     box.innerHTML = `
       <div class="card">
-        <h3 style="margin-top:0;">시간대별 업무 &amp; 알림 추가</h3>
-        <div class="row">
-          <select id="newTShift"><option value="오픈">오픈</option><option value="미들">미들</option><option value="야간">야간</option></select>
-          <input id="newTTime" type="time" class="input" value="23:30" />
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>시간대별 업무 (공통·오픈·미들·야간) 및 TTS 알람</strong>
+          <button class="btn" onclick="openTaskEditor(null)">➕ 새 업무 추가</button>
         </div>
-        <input id="newTTitle" class="input" placeholder="업무명 (예: 폐기 점검)" />
-        <label><input type="checkbox" id="newTPhoto" checked /> 사진 인증 필수</label>
-        <button class="btn" style="width:100%;margin-top:10px;" onclick="addTask()">업무 추가</button>
       </div>
       <div class="card">
         ${DB.tasks.map(t => `
           <div class="list-item">
-            <div><strong>[${esc(t.shift)} ${esc(t.time)}]</strong> ${esc(t.title)} ${t.requirePhoto ? '📸' : ''}</div>
-            <button class="btn btn-danger" style="padding:6px 10px;font-size:13px;" onclick="deleteTask(${Number(t.id)})">삭제</button>
+            <div style="flex:1;">
+              <span class="badge" style="background:${t.shift === '공통' ? 'var(--info)' : 'var(--primary)'};">${esc(t.shift)} ${esc(t.time)}</span>
+              <strong style="margin-left:4px;">${esc(t.title)}</strong> ${t.requirePhoto ? '📸' : ''} ${t.ttsEnabled !== false ? '🔊' : ''}
+            </div>
+            <div style="display:flex;gap:5px;">
+              <button class="btn-xs" onclick="openTaskEditor(${Number(t.id)})">✏️ 수정</button>
+              <button class="btn-xs danger" onclick="deleteTask(${Number(t.id)})">🗑️</button>
+            </div>
           </div>
         `).join("")}
       </div>
@@ -1713,17 +3049,19 @@ function renderAdmin() {
   } else if (adminTab === "rules") {
     box.innerHTML = `
       <div class="card">
-        <h3 style="margin-top:0;">근무 규칙(독서대) 추가</h3>
-        <input id="newRCat" class="input" placeholder="카테고리 (예: 폐기·물류, 포스 조작)" />
-        <input id="newRTitle" class="input" placeholder="규칙 제목" />
-        <textarea id="newRContent" rows="4" placeholder="규칙 상세 내용"></textarea>
-        <button class="btn" style="width:100%;" onclick="addRule()">규칙 저장</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>근무 규칙 목록 관리</strong>
+          <button class="btn" onclick="openRuleEditor(null)">➕ 새 규칙 추가</button>
+        </div>
       </div>
       <div class="card">
         ${DB.rules.map(r => `
           <div class="list-item">
-            <div><strong>[${esc(r.category)}]</strong> ${esc(r.title)}</div>
-            <button class="btn btn-danger" style="padding:6px 10px;font-size:13px;" onclick="deleteRule('${esc(r.id)}')">삭제</button>
+            <div style="flex:1;"><strong>[${esc(r.category)}]</strong> ${esc(r.title)}</div>
+            <div style="display:flex;gap:5px;">
+              <button class="btn-xs" onclick="openRuleEditor('${esc(r.id)}')">✏️ 수정</button>
+              <button class="btn-xs danger" onclick="deleteRule('${esc(r.id)}')">🗑️</button>
+            </div>
           </div>
         `).join("")}
       </div>
@@ -1731,22 +3069,19 @@ function renderAdmin() {
   } else {
     box.innerHTML = `
       <div class="card">
-        <h3 style="margin-top:0;">진열대 추가</h3>
-        <input id="newSName" class="input" placeholder="진열대 이름 (예: 담배 진열대)" />
-        <div class="row">
-          <input id="newSImg" class="input" placeholder="기준 사진 URL 또는 우측 버튼으로 첨부" style="margin-bottom:0;" />
-          <button class="btn btn-outline" style="flex:0 0 auto;padding:10px 12px;" onclick="triggerShelfPhotoPick()">📸 사진 첨부</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>매장 진열대 목록 관리</strong>
+          <button class="btn" onclick="openShelfEditor(null)">➕ 진열대 추가</button>
         </div>
-        <div style="height:10px;"></div>
-        <textarea id="newSProd" rows="4" placeholder="상품명 목록 (줄바꿈으로 구분)"></textarea>
-        <input id="newSMemo" class="input" placeholder="진열 특이사항 메모" />
-        <button class="btn" style="width:100%;" onclick="addShelf()">진열대 저장</button>
       </div>
       <div class="card">
         ${DB.shelves.map(s => `
           <div class="list-item">
-            <div><strong>${esc(s.name)}</strong></div>
-            <button class="btn btn-danger" style="padding:6px 10px;font-size:13px;" onclick="deleteShelf('${esc(s.id)}')">삭제</button>
+            <div style="flex:1;"><strong>${esc(s.name)}</strong> <span style="font-size:12px;color:var(--muted);">${esc(s.memo || '')}</span></div>
+            <div style="display:flex;gap:5px;">
+              <button class="btn-xs" onclick="openShelfEditor('${esc(s.id)}')">✏️ 수정</button>
+              <button class="btn-xs danger" onclick="deleteShelf('${esc(s.id)}')">🗑️</button>
+            </div>
           </div>
         `).join("")}
       </div>
@@ -1754,78 +3089,16 @@ function renderAdmin() {
   }
 }
 
-function addUser() {
-  const name = document.getElementById("newUName").value.trim();
-  const pin = document.getElementById("newUPin").value.trim() || "1234";
-  const role = document.getElementById("newURole").value;
-  const defaultShift = document.getElementById("newUShift").value;
-  if (!name) return notify("이름을 입력하세요.");
-  DB.users.push({ id: "u_" + Date.now(), name, pin, role, defaultShift, active: true });
-  saveDB(); syncTableToGoogle("Users", DB.users).catch(() => {}); renderAdmin(); notify("근무자 등록 완료");
-}
-
-function toggleUserActive(id) {
-  const u = DB.users.find(x => x.id === id);
-  if (u && u.id !== "u_admin") {
-    u.active = !u.active;
-    saveDB();
-    syncTableToGoogle("Users", DB.users).catch(() => {});
-    renderAdmin();
-  }
-}
-
-function addTask() {
-  const shift = document.getElementById("newTShift").value;
-  const time = document.getElementById("newTTime").value;
-  const title = document.getElementById("newTTitle").value.trim();
-  const requirePhoto = document.getElementById("newTPhoto").checked;
-  if (!title) return notify("업무명을 입력하세요.");
-  DB.tasks.push({ id: (Date.now() % 89999) + 10000, shift, time, title, requirePhoto });
-  saveDB(); registerNativeAlarms(); syncTableToGoogle("Tasks", DB.tasks).catch(() => {}); updateHomeBadges(); renderAdmin(); notify("업무 및 알림 등록 완료");
-}
-
-function deleteTask(id) {
-  DB.tasks = DB.tasks.filter(t => Number(t.id) !== Number(id));
-  if (window.AndroidBridge && window.AndroidBridge.cancelAlarm) window.AndroidBridge.cancelAlarm(Number(id));
-  saveDB(); syncTableToGoogle("Tasks", DB.tasks).catch(() => {}); updateHomeBadges(); renderAdmin();
-}
-
-function addRule() {
-  const category = document.getElementById("newRCat").value.trim() || "기타";
-  const title = document.getElementById("newRTitle").value.trim();
-  const content = document.getElementById("newRContent").value.trim();
-  if (!title) return notify("제목을 입력하세요.");
-  DB.rules.push({ id: "r_" + Date.now(), category, title, content, order: DB.rules.length + 1 });
-  saveDB(); syncTableToGoogle("Rules", DB.rules).catch(() => {}); renderAdmin(); notify("규칙 저장 완료");
-}
-
-function deleteRule(id) {
-  DB.rules = DB.rules.filter(r => r.id !== id);
-  saveDB(); syncTableToGoogle("Rules", DB.rules).catch(() => {}); renderAdmin();
-}
-
-function addShelf() {
-  const name = document.getElementById("newSName").value.trim();
-  const imageUrl = document.getElementById("newSImg").value.trim();
-  const products = document.getElementById("newSProd").value.trim();
-  const memo = document.getElementById("newSMemo").value.trim();
-  if (!name) return notify("진열대 이름을 입력하세요.");
-  DB.shelves.push({ id: "s_" + Date.now(), name, imageUrl, products, memo });
-  saveDB(); syncTableToGoogle("Shelves", DB.shelves).catch(() => {}); renderAdmin(); notify("진열대 저장 완료");
-}
-
-function deleteShelf(id) {
-  DB.shelves = DB.shelves.filter(s => s.id !== id);
-  saveDB(); syncTableToGoogle("Shelves", DB.shelves).catch(() => {}); renderAdmin();
-}
-
-// 초기화
+// 앱 초기 구동 및 주기적 자동 동기화
 setInterval(updateClockAndAlarm, 10000);
 setInterval(refreshDeviceHud, 30000);
+setInterval(function() { triggerBackgroundAutoSync(false); }, 300000);
+
 updateClockAndAlarm();
-refreshDeviceHud();
+refreshAdminVisibility();
 updateHomeBadges();
-renderPinnedApps();
+registerNativeAlarms();
+triggerBackgroundAutoSync(true);
 openLoginModal();
 </script>
 </body>

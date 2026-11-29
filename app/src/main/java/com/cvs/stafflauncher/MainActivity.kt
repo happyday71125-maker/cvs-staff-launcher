@@ -11,6 +11,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
+import android.media.AudioAttributes
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
@@ -21,6 +22,7 @@ import android.print.PrintAttributes
 import android.print.PrintManager
 import android.provider.MediaStore
 import android.provider.Settings
+import android.speech.tts.TextToSpeech
 import android.util.Base64
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
@@ -52,6 +54,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var cameraPhotoUri: Uri? = null
+    private var ttsEngine: TextToSpeech? = null
+    @Volatile
+    private var ttsReady: Boolean = false
     @Volatile
     private var cachedAppsJson: String? = null
 
@@ -79,6 +84,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         requestRuntimePermissions()
+        initForegroundTts()
 
         webView = WebView(this)
         setContentView(webView)
@@ -159,11 +165,36 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
+    private fun initForegroundTts() {
+        ttsEngine = TextToSpeech(applicationContext) { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                ttsEngine?.language = Locale.KOREAN
+                ttsEngine?.setSpeechRate(0.96f)
+                ttsEngine?.setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .build()
+                )
+                ttsReady = true
+            }
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         if (::webView.isInitialized) {
             webView.evaluateJavascript("window.onAndroidResume && window.onAndroidResume();", null)
         }
+    }
+
+    override fun onDestroy() {
+        try {
+            ttsEngine?.stop()
+            ttsEngine?.shutdown()
+        } catch (_: Exception) {
+        }
+        super.onDestroy()
     }
 
     private fun requestRuntimePermissions() {
@@ -290,12 +321,108 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun scheduleAlarm(id: Int, hour: Int, minute: Int, title: String, message: String) {
-            AlarmScheduler.saveAndSchedule(this@MainActivity, id, hour, minute, title, message)
+            AlarmScheduler.saveAndSchedule(
+                this@MainActivity,
+                AlarmScheduler.AlarmSpec(
+                    id = id,
+                    hour = hour,
+                    minute = minute,
+                    title = title,
+                    message = message
+                )
+            )
+        }
+
+        @JavascriptInterface
+        fun scheduleAlarmJson(specJson: String) {
+            try {
+                val obj = JSONObject(specJson)
+                val spec = AlarmScheduler.AlarmSpec(
+                    id = obj.getInt("id"),
+                    hour = obj.getInt("hour"),
+                    minute = obj.getInt("minute"),
+                    title = obj.optString("title", "편의점 업무 알림"),
+                    message = obj.optString("message", "예정된 업무를 확인해 주세요."),
+                    ttsEnabled = obj.optBoolean("ttsEnabled", true),
+                    ttsText = obj.optString("ttsText", ""),
+                    ttsVolume = obj.optInt("ttsVolume", 80),
+                    ttsRepeat = obj.optInt("ttsRepeat", 1),
+                    quietStart = obj.optString("quietStart", ""),
+                    quietEnd = obj.optString("quietEnd", ""),
+                    oneShot = obj.optBoolean("oneShot", false)
+                )
+                AlarmScheduler.saveAndSchedule(this@MainActivity, spec)
+            } catch (_: Exception) {
+            }
         }
 
         @JavascriptInterface
         fun cancelAlarm(id: Int) {
             AlarmScheduler.cancel(this@MainActivity, id)
+        }
+
+        @JavascriptInterface
+        fun speakTts(text: String, volumePct: Int, repeatCount: Int) {
+            runOnUiThread {
+                val engine = ttsEngine
+                if (!ttsReady || engine == null) {
+                    Toast.makeText(this@MainActivity, "TTS 음성 엔진을 준비 중입니다.", Toast.LENGTH_SHORT).show()
+                    return@runOnUiThread
+                }
+                val vol = (volumePct.coerceIn(0, 100) / 100f).coerceIn(0.05f, 1.0f)
+                val params = Bundle().apply {
+                    putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, vol)
+                }
+                val reps = repeatCount.coerceIn(1, 2)
+                engine.speak(text, TextToSpeech.QUEUE_FLUSH, params, "preview_1")
+                if (reps >= 2) {
+                    engine.speak(text, TextToSpeech.QUEUE_ADD, params, "preview_2")
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun stopTts() {
+            runOnUiThread {
+                try {
+                    ttsEngine?.stop()
+                } catch (_: Exception) {
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun saveLocalPhoto(fileName: String, base64Data: String): String {
+            return try {
+                val dir = File(filesDir, "task_photos").apply { mkdirs() }
+                val safeName = fileName.replace(Regex("[^a-zA-Z0-9가-힣._-]"), "_").ifBlank {
+                    "photo_${System.currentTimeMillis()}.jpg"
+                }
+                val cleanBase64 = if (base64Data.contains(",")) {
+                    base64Data.substringAfter(",")
+                } else {
+                    base64Data
+                }
+                val bytes = Base64.decode(cleanBase64, Base64.DEFAULT)
+                val outFile = File(dir, safeName)
+                outFile.writeBytes(bytes)
+                Uri.fromFile(outFile).toString()
+            } catch (_: Exception) {
+                ""
+            }
+        }
+
+        @JavascriptInterface
+        fun readLocalPhotoBase64(localUri: String): String {
+            return try {
+                val path = Uri.parse(localUri).path ?: return ""
+                val file = File(path)
+                val rootPath = File(filesDir, "task_photos").canonicalPath
+                if (!file.exists() || !file.canonicalPath.startsWith(rootPath)) return ""
+                "data:image/jpeg;base64," + Base64.encodeToString(file.readBytes(), Base64.NO_WRAP)
+            } catch (_: Exception) {
+                ""
+            }
         }
 
         @JavascriptInterface
@@ -322,7 +449,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 "${pInfo.versionName} (Build $code)"
             } catch (_: Exception) {
-                "1.1.0 (Build 2)"
+                "1.2.0 (Build 3)"
             }
         }
 

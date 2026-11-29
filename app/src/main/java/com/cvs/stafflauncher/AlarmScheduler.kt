@@ -13,60 +13,78 @@ object AlarmScheduler {
     private const val PREF_NAME = "cvs_launcher_alarms"
     private const val KEY_ALARMS = "saved_alarms"
 
-    fun saveAndSchedule(
-        context: Context,
-        id: Int,
-        hour: Int,
-        minute: Int,
-        title: String,
-        message: String
-    ) {
+    data class AlarmSpec(
+        val id: Int,
+        val hour: Int,
+        val minute: Int,
+        val title: String,
+        val message: String,
+        val ttsEnabled: Boolean = true,
+        val ttsText: String = "",
+        val ttsVolume: Int = 80,
+        val ttsRepeat: Int = 1,
+        val quietStart: String = "",
+        val quietEnd: String = "",
+        val oneShot: Boolean = false
+    )
+
+    fun saveAndSchedule(context: Context, spec: AlarmSpec) {
         val list = loadSavedAlarms(context)
         val updated = JSONArray()
         for (i in 0 until list.length()) {
             val item = list.optJSONObject(i) ?: continue
-            if (item.optInt("id") != id) {
+            if (item.optInt("id") != spec.id) {
                 updated.put(item)
             }
         }
         updated.put(JSONObject().apply {
-            put("id", id)
-            put("hour", hour)
-            put("minute", minute)
-            put("title", title)
-            put("message", message)
+            put("id", spec.id)
+            put("hour", spec.hour)
+            put("minute", spec.minute)
+            put("title", spec.title)
+            put("message", spec.message)
+            put("ttsEnabled", spec.ttsEnabled)
+            put("ttsText", spec.ttsText)
+            put("ttsVolume", spec.ttsVolume)
+            put("ttsRepeat", spec.ttsRepeat)
+            put("quietStart", spec.quietStart)
+            put("quietEnd", spec.quietEnd)
+            put("oneShot", spec.oneShot)
         })
         saveAlarms(context, updated)
-        scheduleDaily(context, id, hour, minute, title, message)
+        scheduleInternal(context, spec, forceTomorrow = false)
     }
 
-    fun scheduleDaily(
+    fun scheduleInternal(
         context: Context,
-        id: Int,
-        hour: Int,
-        minute: Int,
-        title: String,
-        message: String,
+        spec: AlarmSpec,
         forceTomorrow: Boolean = false
     ) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val intent = Intent(context, AlarmReceiver::class.java).apply {
-            putExtra("id", id)
-            putExtra("hour", hour)
-            putExtra("minute", minute)
-            putExtra("title", title)
-            putExtra("message", message)
+            putExtra("id", spec.id)
+            putExtra("hour", spec.hour)
+            putExtra("minute", spec.minute)
+            putExtra("title", spec.title)
+            putExtra("message", spec.message)
+            putExtra("ttsEnabled", spec.ttsEnabled)
+            putExtra("ttsText", spec.ttsText)
+            putExtra("ttsVolume", spec.ttsVolume)
+            putExtra("ttsRepeat", spec.ttsRepeat)
+            putExtra("quietStart", spec.quietStart)
+            putExtra("quietEnd", spec.quietEnd)
+            putExtra("oneShot", spec.oneShot)
         }
         val pendingIntent = PendingIntent.getBroadcast(
             context,
-            id,
+            spec.id,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         val cal = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, hour)
-            set(Calendar.MINUTE, minute)
+            set(Calendar.HOUR_OF_DAY, spec.hour)
+            set(Calendar.MINUTE, spec.minute)
             set(Calendar.SECOND, 0)
             set(Calendar.MILLISECOND, 0)
             if (forceTomorrow || timeInMillis <= System.currentTimeMillis()) {
@@ -112,7 +130,10 @@ object AlarmScheduler {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         alarmManager.cancel(pendingIntent)
+        removeSavedOnly(context, id)
+    }
 
+    fun removeSavedOnly(context: Context, id: Int) {
         val list = loadSavedAlarms(context)
         val updated = JSONArray()
         for (i in 0 until list.length()) {
@@ -126,17 +147,31 @@ object AlarmScheduler {
 
     fun rescheduleAll(context: Context) {
         val list = loadSavedAlarms(context)
+        val kept = JSONArray()
         for (i in 0 until list.length()) {
             val item = list.optJSONObject(i) ?: continue
             val id = item.optInt("id", -1)
             val hour = item.optInt("hour", -1)
             val minute = item.optInt("minute", -1)
-            val title = item.optString("title", "편의점 업무 알림")
-            val message = item.optString("message", "예정된 업무를 확인해 주세요.")
-            if (id >= 0 && hour in 0..23 && minute in 0..59) {
-                scheduleDaily(context, id, hour, minute, title, message)
-            }
+            if (id < 0 || hour !in 0..23 || minute !in 0..59) continue
+            val spec = AlarmSpec(
+                id = id,
+                hour = hour,
+                minute = minute,
+                title = item.optString("title", "편의점 업무 알림"),
+                message = item.optString("message", "예정된 업무를 확인해 주세요."),
+                ttsEnabled = item.optBoolean("ttsEnabled", true),
+                ttsText = item.optString("ttsText", ""),
+                ttsVolume = item.optInt("ttsVolume", 80),
+                ttsRepeat = item.optInt("ttsRepeat", 1),
+                quietStart = item.optString("quietStart", ""),
+                quietEnd = item.optString("quietEnd", ""),
+                oneShot = item.optBoolean("oneShot", false)
+            )
+            scheduleInternal(context, spec, forceTomorrow = false)
+            kept.put(item)
         }
+        saveAlarms(context, kept)
     }
 
     private fun loadSavedAlarms(context: Context): JSONArray {
