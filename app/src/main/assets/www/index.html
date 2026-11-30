@@ -272,9 +272,9 @@
       <span id="topUserName">미로그인</span>
       <span id="topUserShift" class="badge">-</span>
       <span id="topWorkState" class="badge">미출근</span>
-      <span id="topSyncBadge" class="badge">로컬모드</span>
+      <span id="topCoWorkBadge" class="badge badge-info" style="display:none;">동시근무</span><span id="topSyncBadge" class="badge">로컬모드</span>
     </div>
-    <button class="btn-sm" onclick="openLoginModal()">근무자 전환</button>
+    <div style="display:flex;gap:5px;flex-shrink:0;"><button class="btn-sm" onclick="openLoginModal()">전환·로그인</button><button id="topLogoutBtn" class="btn-sm" style="display:none;background:rgba(220,38,38,0.85);" onclick="doLogoutOnly()">로그아웃</button></div>
   </div>
   <div class="alarm-banner" onclick="go('checklist')">
     <span id="nextAlarmText">다음 필수 업무 계산 중...</span>
@@ -405,6 +405,7 @@
     <span><strong>⚙️ 관리자 현장 편집:</strong> 출퇴근 기록 추가 및 시각 직접 수정 가능</span>
     <button class="btn-xs primary" onclick="openAttendanceEditor(null)">➕ 기록 수동 추가</button>
   </div>
+  <div class="card" id="attCoWorkCard" style="background:#EFF6FF;border-color:#93C5FD;display:none;"></div>
   <div class="card" id="attCurrentStatusCard" style="background:#F0FDF4;border-color:#86EFAC;display:none;"></div>
   <div class="card">
     <div style="background:#EFF6FF;border-radius:8px;padding:8px 10px;font-size:12.5px;color:#1E40AF;margin-bottom:10px;">
@@ -732,6 +733,7 @@
     <p id="localPhotoStatsMsg" style="font-size:13px;color:var(--muted);margin:8px 0 10px;">저장소 사용량을 확인하는 중...</p>
     <button class="btn btn-outline" style="width:100%;" onclick="runLocalPhotoCleanup(true)">🧹 백업 완료된 30일 경과 사진 지금 정리</button>
   </div>
+  <div class="card" id="syncAdminBackupCard" style="display:none;"><h3 style="margin-top:0;">💾 전체 데이터 백업 · 복원 &amp; 월 초기화 (관리자 전용)</h3><p style="font-size:12.5px;color:var(--muted);margin:0 0 10px;">전체 데이터를 JSON으로 백업·복원하거나, 구글 연동 URL과 기본 설정은 그대로 둔 채 특정 월의 기록만 2단계 PIN 검증으로 초기화합니다.</p><div class="row" style="margin-bottom:8px;"><button class="btn" onclick="exportFullBackupJson()">📥 전체 데이터 백업</button><button class="btn btn-outline" onclick="triggerRestoreBackupJson()">📤 백업 파일 복원</button></div><input type="file" id="backupRestoreInput" accept=".json,application/json" style="display:none;" onchange="handleRestoreBackupFile(event)" /><button class="btn btn-danger" style="width:100%;" onclick="openMonthResetModal()">🧹 월 데이터 초기화 (연동 URL 유지 · 2단계 PIN 검증)</button></div>
   <div class="card" id="syncAdminDeviceCard" style="display:none;">
     <h3 style="margin-top:0;">🔐 홈 런처 &amp; 기기 관리 (관리자 전용)</h3>
     <p id="appVersionInfo" style="margin:0 0 10px; font-size:13.5px;"></p>
@@ -781,19 +783,19 @@
 <!-- 로그인 모달 -->
 <div class="modal-bg" id="loginModal">
   <div class="modal">
-    <h3 style="margin-top:0;">근무자 선택 &amp; PIN 로그인</h3>
+    <h3 style="margin-top:0;">근무자 선택 &amp; PIN 로그인 (동시근무 지원)</h3><div id="loginActiveWorkersBox" style="display:none;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:12.5px;"></div>
     <label>이름 선택</label>
     <select id="loginUserSelect"></select>
     <label>PIN 번호 입력 (4자리)</label>
     <input id="loginPinInput" type="password" inputmode="numeric" maxlength="8" class="input" placeholder="PIN 번호 입력" onkeydown="if(event.key==='Enter') submitLogin();" />
     <div class="row">
       <button id="loginCancelBtn" class="btn btn-gray" style="display:none;" onclick="closeLoginModal()">취소</button>
-      <button class="btn" onclick="submitLogin()">로그인</button>
-    </div>
+      <button class="btn" onclick="submitLogin()">로그인</button></div><button id="loginLogoutBtn" class="btn btn-danger" style="display:none;width:100%;margin-top:8px;" onclick="doLogoutOnly()">🚪 현재 계정 로그아웃 (출근 상태 유지)</button>
   </div>
 </div>
 
 <!-- 출근/로그인 시 미확인 인수인계 강제 브리핑 모달 -->
+<div class="modal-bg" id="monthResetModal"><div class="modal"><h3 style="margin-top:0;color:var(--danger);">🧹 월 데이터 초기화 (관리자 2단계 검증)</h3><div style="background:#F0FDF4;border:1px solid #86EFAC;border-radius:8px;padding:8px 10px;font-size:12.5px;color:#166534;margin-bottom:10px;">✅ <strong>유지 항목:</strong> 구글 연동 URL, 근무자·PIN, 업무 목록, 수동 알람, 근무 규칙, 진열대, 앱 설정은 그대로 유지됩니다.</div><div id="monthResetStep1"><label>초기화 대상 월 선택</label><input type="month" id="resetTargetMonth" class="input" onchange="updateMonthResetPreview()" /><p id="resetPreviewStats" style="font-size:12.5px;color:var(--muted);margin:-4px 0 10px;"></p><label style="display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--text);margin-bottom:10px;"><input type="checkbox" id="resetIncludeHandover" style="width:18px;height:18px;" onchange="updateMonthResetPreview()" /><span>선택한 월의 인수인계 기록도 함께 초기화</span></label><label>1단계 검증 · 관리자 비밀번호(PIN) 입력</label><input id="resetPinStep1" type="password" inputmode="numeric" maxlength="8" class="input" placeholder="관리자 PIN 입력" /><label>확인 문구 입력 ("초기화" 입력)</label><input id="resetConfirmWord" type="text" class="input" placeholder="초기화" /><div class="row"><button class="btn btn-gray" onclick="closeMonthResetModal()">취소</button><button class="btn btn-accent" onclick="proceedMonthResetStep2()">다음 (2단계 검증) ›</button></div></div><div id="monthResetStep2" style="display:none;"><div id="resetFinalSummary" style="background:#FEF2F2;border:1px solid #FCA5A5;border-radius:8px;padding:10px;font-size:13px;color:#991B1B;margin-bottom:10px;"></div><label>2단계 최종 검증 · 관리자 비밀번호(PIN) 재입력</label><input id="resetPinStep2" type="password" inputmode="numeric" maxlength="8" class="input" placeholder="관리자 PIN 한 번 더 입력" /><div class="row"><button class="btn btn-gray" onclick="backMonthResetStep1()">‹ 이전</button><button class="btn btn-danger" onclick="executeMonthDataReset()">🚨 최종 초기화 실행</button></div></div></div></div>
 <div class="modal-bg" id="briefingModal">
   <div class="modal">
     <h3 style="margin-top:0;color:var(--danger);">📢 미확인 인수인계 · 전달사항 브리핑</h3>
@@ -857,7 +859,8 @@ const DEFAULT_DB = {
     autoSyncIntervalMin: 10,
     autoCleanupEnabled: true,
     autoCleanupDays: 30,
-    lastAutoCleanupDate: ""
+    lastAutoCleanupDate: "",
+    maxPhotosPerTask: 3
   },
   users: [
     { id: "u_admin", name: "점주(관리자)", pin: "0000", role: "admin", defaultShift: "오픈", active: true },
@@ -997,6 +1000,9 @@ function openPhotoViewer(rawUrl, captionText, fallbackUrl) {
   }
   modal.classList.add("open");
 }
+function getMaxPhotosPerTask() { const n = Number((DB.settings || DEFAULT_DB.settings).maxPhotosPerTask); return (n >= 1 && n <= 10) ? n : 3; }
+function getLogPhotoEntries(log) { if (!log) return []; const urls = String(log.photoUrl || "").split("|").map(s => s.trim()).filter(Boolean); const locals = Array.isArray(log.localPhotoUris) && log.localPhotoUris.length ? log.localPhotoUris.filter(Boolean) : (log.localPhotoUri ? String(log.localPhotoUri).split("|").map(s => s.trim()).filter(Boolean) : []); const len = Math.max(urls.length, locals.length); const entries = []; for (let i = 0; i < len; i++) { const raw = urls[i] || locals[i] || ""; const local = locals[i] || ""; const http = (urls[i] && urls[i].startsWith("http")) ? urls[i] : ""; if (raw || local) entries.push({ display: normalizeDisplayPhotoUrl(local || http || raw, 1000), raw: http || raw || local, fallback: (local && http) ? normalizeDisplayPhotoUrl(http, 1000) : "" }); } return entries; }
+function saveMaxPhotosSetting() { if (!isAdmin()) return; const val = Number(document.getElementById("adminMaxPhotosSelect").value) || 3; DB.settings.maxPhotosPerTask = Math.min(10, Math.max(1, val)); saveDB(); renderAdmin(); if (currentScreen === "checklist") renderChecklist(); notify(`업무당 최대 사진 등록 장수가 ${DB.settings.maxPhotosPerTask}장으로 설정되었습니다.`); }
 function closePhotoViewer() { const modal = document.getElementById("photoViewerModal"); if (modal) modal.classList.remove("open"); }
 
 function loadDB() {
@@ -1356,16 +1362,10 @@ function renderAppDrawer() {
 }
 
 // 로그인 & 미확인 인수인계 강제 브리핑 모달
-function openLoginModal() {
-  const sel = document.getElementById("loginUserSelect");
-  sel.innerHTML = DB.users.filter(u => u.active).map(u =>
-    `<option value="${esc(u.id)}">${esc(u.name)} (${u.role === "admin" ? "관리자" : esc(u.defaultShift)})</option>`
-  ).join("");
-  if (currentUser && DB.users.some(u => u.id === currentUser.id && u.active)) sel.value = currentUser.id;
-  document.getElementById("loginPinInput").value = "";
-  document.getElementById("loginCancelBtn").style.display = currentUser ? "block" : "none";
-  document.getElementById("loginModal").classList.add("open");
-}
+function getAllActiveShiftRecords() { return (DB.attendance || []).filter(a => !a.clockOut); }
+function selectLoginUserQuick(userId) { const sel = document.getElementById("loginUserSelect"); if (sel) sel.value = userId; const p = document.getElementById("loginPinInput"); if (p) p.focus(); }
+function doLogoutOnly() { if (!currentUser) return openLoginModal(); const prevName = currentUser.name; const stillWorking = Boolean(getActiveShiftRecord()); currentUser = null; if (currentScreen === "admin" || currentScreen === "apps") currentScreen = "home"; refreshAdminVisibility(); updateHomeBadges(); if (currentScreen === "attendance") renderAttendanceScreen(); if (currentScreen === "sync") renderSyncScreen(); openLoginModal(); notify(stillWorking ? `${prevName}님 로그아웃 (동시근무 출근 상태는 유지됩니다)` : `${prevName}님 로그아웃되었습니다.`); }
+function openLoginModal() { const sel = document.getElementById("loginUserSelect"); sel.innerHTML = DB.users.filter(u => u.active).map(u => `<option value="${esc(u.id)}">${esc(u.name)} (${u.role === "admin" ? "관리자" : esc(u.defaultShift)})</option>`).join(""); if (currentUser && DB.users.some(u => u.id === currentUser.id && u.active)) sel.value = currentUser.id; const aw = getAllActiveShiftRecords(); const box = document.getElementById("loginActiveWorkersBox"); if (box) { if (aw.length > 0) { box.style.display = "block"; box.innerHTML = `<div style="font-weight:700;color:#1E40AF;margin-bottom:5px;">👥 현재 출근(동시근무) 중 · ${aw.length}명 (터치해 빠른 선택)</div><div style="display:flex;gap:5px;flex-wrap:wrap;">` + aw.map(a => { const m = DB.users.find(u => u.name === a.workerName && u.active); return `<button type="button" class="btn-xs" style="background:#fff;border:1px solid #93C5FD;color:#1E3A8A;" ${m ? `onclick="selectLoginUserQuick('${esc(m.id)}')"` : ""}>🟢 ${esc(a.workerName)} (${esc(a.clockIn)}~)</button>`; }).join("") + `</div>`; } else { box.style.display = "none"; box.innerHTML = ""; } } document.getElementById("loginPinInput").value = ""; document.getElementById("loginCancelBtn").style.display = currentUser ? "block" : "none"; const lb = document.getElementById("loginLogoutBtn"); if (lb) lb.style.display = currentUser ? "block" : "none"; document.getElementById("loginModal").classList.add("open"); }
 
 function closeLoginModal() {
   if (!currentUser) return;
@@ -1436,10 +1436,9 @@ function updateTopBar() {
   if (activeShift) {
     workBadge.textContent = "근무중 " + activeShift.clockIn + "~";
     workBadge.className = "badge badge-live";
-  } else {
-    workBadge.textContent = "미출근";
-    workBadge.className = "badge";
-  }
+  } else { workBadge.textContent = "미출근"; workBadge.className = "badge"; }
+  const allA = getAllActiveShiftRecords(); const cb = document.getElementById("topCoWorkBadge"); if (cb) { if (allA.length >= 2) { cb.style.display = "inline-block"; cb.textContent = "동시근무 " + allA.length + "명"; } else { cb.style.display = "none"; } }
+  const tl = document.getElementById("topLogoutBtn"); if (tl) tl.style.display = currentUser ? "inline-flex" : "none";
 }
 
 function updateHomeBadges() {
@@ -1597,6 +1596,7 @@ function renderAttendanceScreen() {
   const sel = document.getElementById("attSubTarget");
   sel.innerHTML = DB.users.filter(u => u.active).map(u => `<option value="${esc(u.name)}">${esc(u.name)}</option>`).join("");
 
+  const allA = getAllActiveShiftRecords(); const coCard = document.getElementById("attCoWorkCard"); if (coCard) { if (allA.length > 0) { coCard.style.display = "block"; coCard.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;"><strong style="color:#1E40AF;">👥 현재 동시근무(출근) 현황 · ${allA.length}명</strong><button class="btn-xs primary" onclick="openLoginModal()">🔄 다른 근무자 로그인</button></div><div style="display:flex;flex-direction:column;gap:5px;">${allA.map(a => `<div style="display:flex;justify-content:space-between;align-items:center;background:#fff;padding:7px 10px;border-radius:8px;border:1px solid #BFDBFE;font-size:13px;"><div><strong>🟢 ${esc(a.workerName)}</strong> <span class="badge">${esc(a.type)}</span></div><div style="color:var(--muted);">${esc(a.clockIn)} 출근${a.rawClockIn && a.rawClockIn !== a.clockIn ? ` (실제 ${esc(a.rawClockIn)})` : ""}</div></div>`).join("")}</div>`; } else { coCard.style.display = "none"; } }
   const activeShift = getActiveShiftRecord();
   const statusCard = document.getElementById("attCurrentStatusCard");
   if (activeShift) {
@@ -1800,8 +1800,9 @@ function renderChecklist() {
   const items = DB.tasks.filter(t => currentShiftFilter === "전체" || t.shift === currentShiftFilter);
   const html = items.map(t => {
     const log = findTodayTaskLog(today, t);
-    const displayImg = log ? normalizeDisplayPhotoUrl(log.localPhotoUri || log.photoUrl || "", 1000) : "";
-    const fallbackImg = log && log.localPhotoUri && log.photoUrl ? normalizeDisplayPhotoUrl(log.photoUrl, 1000) : "";
+    const maxPhotos = getMaxPhotosPerTask();
+    const photoEntries = getLogPhotoEntries(log);
+    const photoCount = photoEntries.length;
     const hasLocal = Boolean(log && log.localPhotoUri);
     const hasDrive = Boolean(log && log.photoUrl && log.photoUrl.startsWith("http"));
 
@@ -1823,7 +1824,7 @@ function renderChecklist() {
           </div>
           <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end;">
             ${t.requirePhoto
-              ? `<button class="btn ${log ? 'btn-gray' : 'btn-accent'}" onclick="triggerTaskPhoto(${Number(t.id)})">${log ? '재촬영' : '📸 촬영'}</button>`
+              ? `<button class="btn ${photoCount >= maxPhotos ? 'btn-gray' : 'btn-accent'}" onclick="triggerTaskPhoto(${Number(t.id)})">${photoCount === 0 ? '📸 촬영' : (photoCount < maxPhotos ? `📸 추가 (${photoCount}/${maxPhotos})` : `✅ 최대 (${photoCount}/${maxPhotos})`)}</button>`
               : `<button class="btn ${log ? 'btn-gray' : ''}" onclick="completeTask(${Number(t.id)}, '', '', false)">${log ? '완료됨' : '체크'}</button>`
             }
             ${admin ? `
@@ -1834,7 +1835,7 @@ function renderChecklist() {
             ` : ''}
           </div>
         </div>
-        ${displayImg ? `<div style="margin-top:8px;"><img src="${esc(displayImg)}" data-raw-url="${esc(log.photoUrl || log.localPhotoUri || '')}" data-fallback-url="${esc(fallbackImg)}" referrerpolicy="no-referrer" onerror="handlePhotoImgError(this)" onclick="openPhotoViewer(this.dataset.rawUrl || this.src, '${esc(`[${t.shift}] ${t.title} · ${log.workerName} (${log.doneTime})`)}', this.dataset.fallbackUrl)" class="thumb" style="cursor:pointer;" /><div class="photo-tap-hint">🔍 사진을 터치하면 크게 볼 수 있습니다</div></div>` : ''}
+        ${photoEntries.length ? `<div style="margin-top:8px;"><div style="display:grid;grid-template-columns:${photoEntries.length === 1 ? '1fr' : 'repeat(2, 1fr)'};gap:6px;">${photoEntries.map((pe, idx) => `<img src="${esc(pe.display)}" data-raw-url="${esc(pe.raw)}" data-fallback-url="${esc(pe.fallback)}" referrerpolicy="no-referrer" onerror="handlePhotoImgError(this)" onclick="openPhotoViewer(this.dataset.rawUrl || this.src, '${esc(`[${t.shift}] ${t.title} (${idx + 1}/${photoEntries.length}) · ${log.workerName} (${log.doneTime})`)}', this.dataset.fallbackUrl)" class="thumb" style="cursor:pointer;margin-top:0;height:${photoEntries.length === 1 ? '180px' : '125px'};" />`).join("")}</div><div class="photo-tap-hint">📸 등록 사진 ${photoEntries.length} / 최대 ${maxPhotos}장 · 터치하면 크게 보기</div></div>` : ''}
       </div>
     `;
   }).join("");
@@ -1843,6 +1844,8 @@ function renderChecklist() {
 
 function triggerTaskPhoto(taskId) {
   if (!currentUser) return openLoginModal();
+  const task = DB.tasks.find(t => Number(t.id) === Number(taskId)); const maxP = getMaxPhotosPerTask();
+  if (task) { const ex = findTodayTaskLog(todayStr(), task); if (getLogPhotoEntries(ex).length >= maxP) { if (!confirm(`이미 최대 ${maxP}장이 등록되었습니다. 기존 사진을 지우고 새로 촬영하시겠습니까?`)) return; DB.checklistLogs = DB.checklistLogs.filter(l => l !== ex); saveDB(); } }
   pendingPhotoTaskId = taskId;
   const input = document.getElementById("cameraInput");
   input.value = "";
@@ -1916,32 +1919,7 @@ async function saveAndUploadTaskPhoto(taskId, base64Data) {
   completeTask(taskId, fallbackPhotoUrl, localUri, pendingDrive);
 }
 
-function completeTask(taskId, photoUrl, localPhotoUri, pendingDriveUpload) {
-  if (!currentUser) return openLoginModal();
-  const task = DB.tasks.find(t => Number(t.id) === Number(taskId));
-  if (!task) return;
-  const today = todayStr();
-  DB.checklistLogs = DB.checklistLogs.filter(l => !(l.date === today && (String(l.taskId) === String(task.id) || l.taskTitle === task.title)));
-  const log = {
-    id: "chk_" + Date.now(),
-    date: today,
-    shift: task.shift,
-    taskId: task.id,
-    taskTitle: task.title,
-    done: "완료",
-    doneTime: nowTimeStr(),
-    workerName: currentUser.name,
-    photoUrl: photoUrl || "",
-    localPhotoUri: localPhotoUri || "",
-    pendingDriveUpload: Boolean(pendingDriveUpload)
-  };
-  DB.checklistLogs.unshift(log);
-  saveDB();
-  pushSingleRow("Checklist_Log", log);
-  updateHomeBadges();
-  renderChecklist();
-  notify(photoUrl && photoUrl.startsWith("http") ? "업무 완료 (로컬 + 구글 드라이브·시트 저장됨)" : "업무 체크 및 기기 저장 완료!");
-}
+function completeTask(taskId, photoUrl, localPhotoUri, pendingDriveUpload) { if (!currentUser) return openLoginModal(); const task = DB.tasks.find(t => Number(t.id) === Number(taskId)); if (!task) return; const today = todayStr(); const existing = DB.checklistLogs.find(l => l.date === today && (String(l.taskId) === String(task.id) || l.taskTitle === task.title)); const maxP = getMaxPhotosPerTask(); let finalLog; if (existing && (photoUrl || localPhotoUri)) { const pu = String(existing.photoUrl || "").split("|").map(s => s.trim()).filter(Boolean); const pl = Array.isArray(existing.localPhotoUris) && existing.localPhotoUris.length ? existing.localPhotoUris.slice() : (existing.localPhotoUri ? String(existing.localPhotoUri).split("|").map(s => s.trim()).filter(Boolean) : []); if (photoUrl) pu.push(photoUrl); if (localPhotoUri) pl.push(localPhotoUri); existing.photoUrl = pu.slice(0, maxP).join("|"); existing.localPhotoUris = pl.slice(0, maxP); existing.localPhotoUri = existing.localPhotoUris.join("|"); existing.doneTime = nowTimeStr(); existing.workerName = currentUser.name; existing.pendingDriveUpload = Boolean(existing.pendingDriveUpload || pendingDriveUpload); finalLog = existing; saveDB(); syncTableToGoogle("Checklist_Log", DB.checklistLogs).catch(() => {}); } else { DB.checklistLogs = DB.checklistLogs.filter(l => !(l.date === today && (String(l.taskId) === String(task.id) || l.taskTitle === task.title))); finalLog = { id: "chk_" + Date.now(), date: today, shift: task.shift, taskId: task.id, taskTitle: task.title, done: "완료", doneTime: nowTimeStr(), workerName: currentUser.name, photoUrl: photoUrl || "", localPhotoUri: localPhotoUri || "", localPhotoUris: localPhotoUri ? [localPhotoUri] : [], pendingDriveUpload: Boolean(pendingDriveUpload) }; DB.checklistLogs.unshift(finalLog); saveDB(); pushSingleRow("Checklist_Log", finalLog); } updateHomeBadges(); renderChecklist(); const cnt = getLogPhotoEntries(finalLog).length; notify(photoUrl && photoUrl.startsWith("http") ? `업무 사진 저장 완료 (${cnt}/${maxP}장 · 로컬 + 드라이브·시트)` : (cnt > 0 ? `업무 사진 기기 저장 완료 (${cnt}/${maxP}장)` : "업무 체크 완료!")); }
 
 function openTaskEditor(taskId) {
   if (!isAdmin()) return;
@@ -2839,7 +2817,7 @@ function getProtectedLocalPhotoUris() {
   const protectedUris = [];
   (DB.checklistLogs || []).forEach(l => {
     const backedUp = l.photoUrl && String(l.photoUrl).startsWith("http") && !l.pendingDriveUpload;
-    if (l.localPhotoUri && !backedUp) protectedUris.push(l.localPhotoUri);
+    if (!backedUp) String(l.localPhotoUri || "").split("|").map(s => s.trim()).filter(Boolean).forEach(u => protectedUris.push(u));
   });
   (DB.shelves || []).forEach(s => {
     const backedUp = s.imageUrl && String(s.imageUrl).startsWith("http");
@@ -2850,9 +2828,9 @@ function getProtectedLocalPhotoUris() {
 function renderSyncScreen() {
   const st = DB.settings || DEFAULT_DB.settings;
   document.getElementById("gasUrlInput").value = DB.gasUrl || "";
-  const ver = (window.AndroidBridge && window.AndroidBridge.getAppVersion) ? window.AndroidBridge.getAppVersion() : "Web Preview 1.4.0";
+  const ver = (window.AndroidBridge && window.AndroidBridge.getAppVersion) ? window.AndroidBridge.getAppVersion() : "Web Preview 1.5.0";
   document.getElementById("appVersionInfo").textContent = `앱 버전: ${ver} | 로컬 스키마: v${SCHEMA_VERSION} | 패키지: com.cvs.stafflauncher`;
-  document.getElementById("syncAdminDeviceCard").style.display = isAdmin() ? "block" : "none";
+  document.getElementById("syncAdminDeviceCard").style.display = isAdmin() ? "block" : "none"; const bc = document.getElementById("syncAdminBackupCard"); if (bc) bc.style.display = isAdmin() ? "block" : "none";
   const autoSyncOn = st.autoSyncEnabled !== false;
   const intervalMin = Number(st.autoSyncIntervalMin) || 10;
   const syncToggleEl = document.getElementById("autoSyncToggle");
@@ -2928,6 +2906,18 @@ function restartAutoSyncTimer() {
   autoSyncTimerId = setInterval(function() { triggerBackgroundAutoSync(false, "timer"); }, intervalMs);
 }
 
+function verifyAdminPin(p) { const s = String(p || "").trim(); return Boolean(s) && DB.users.some(u => u.active && u.role === "admin" && String(u.pin).trim() === s); }
+function exportFullBackupJson() { if (!isAdmin()) return notify("관리자 권한이 필요합니다."); const n = new Date(); const st = n.getFullYear() + String(n.getMonth()+1).padStart(2,"0") + String(n.getDate()).padStart(2,"0") + "_" + String(n.getHours()).padStart(2,"0") + String(n.getMinutes()).padStart(2,"0"); const fn = `CvsStaffLauncher_Backup_${st}.json`; const pl = JSON.stringify({ app: "CvsStaffLauncher", version: "1.5.0", exportedAt: n.toISOString(), data: DB }, null, 2); if (window.AndroidBridge && window.AndroidBridge.saveBackupJson) { const p = window.AndroidBridge.saveBackupJson(fn, pl); if (p) { notify(`전체 백업 완료: ${p}`); const m = document.getElementById("syncStatusMsg"); if (m) m.textContent = `✅ 전체 백업 저장 완료 (${p})`; return; } } const blob = new Blob([pl], { type: "application/json;charset=utf-8" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fn; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); notify(`백업 파일(${fn}) 다운로드 완료`); }
+function triggerRestoreBackupJson() { if (!isAdmin()) return notify("관리자 권한이 필요합니다."); const inp = document.getElementById("backupRestoreInput"); if (inp) { inp.value = ""; inp.click(); } }
+function handleRestoreBackupFile(e) { const file = e.target.files && e.target.files[0]; if (!file) return; const r = new FileReader(); r.onload = function(ev) { try { const parsed = JSON.parse(ev.target.result); const restored = parsed && parsed.data && Array.isArray(parsed.data.users) ? parsed.data : (Array.isArray(parsed.users) ? parsed : null); if (!restored) return notify("올바른 백업 JSON 파일이 아닙니다."); if (!confirm("선택한 백업 파일로 전체 데이터를 복원하시겠습니까?")) return; const keepUrl = DB.gasUrl || ""; DB = Object.assign(JSON.parse(JSON.stringify(DEFAULT_DB)), restored, { schemaVersion: SCHEMA_VERSION }); DB.settings = Object.assign(JSON.parse(JSON.stringify(DEFAULT_DB.settings)), restored.settings || {}); if (!DB.gasUrl && keepUrl) DB.gasUrl = keepUrl; saveDB(); restartAutoSyncTimer(); registerNativeAlarms(); refreshAdminVisibility(); updateHomeBadges(); renderSyncScreen(); notify("전체 데이터 복원 완료! 필요 시 [시트·사진 전체 내보내기]를 눌러 주세요."); } catch (err) { notify("백업 파일 읽기 실패"); } }; r.readAsText(file, "utf-8"); }
+function matchesMonthString(str, ym) { if (!str || !ym) return false; const s = String(str).trim(); if (s.startsWith(ym)) return true; const [y, m] = ym.split("-"); return s.indexOf(`${y}. ${Number(m)}.`) > -1 || s.indexOf(`${y}.${m}.`) > -1; }
+function getMonthResetCounts(ym, incHo) { return { attCount: (DB.attendance || []).filter(a => matchesMonthString(a.date, ym)).length, chkCount: (DB.checklistLogs || []).filter(l => matchesMonthString(l.date, ym)).length, cashCount: (DB.cashLogs || []).filter(c => matchesMonthString(c.createdAt, ym)).length, hoCount: incHo ? (DB.handover || []).filter(h => matchesMonthString(h.createdAt, ym)).length : 0 }; }
+function updateMonthResetPreview() { const ym = (document.getElementById("resetTargetMonth") || {}).value || todayStr().slice(0, 7); const incHo = Boolean((document.getElementById("resetIncludeHandover") || {}).checked); const c = getMonthResetCounts(ym, incHo); const el = document.getElementById("resetPreviewStats"); if (el) el.textContent = `${ym} 삭제 예정: 출퇴근 ${c.attCount}건 · 업무체크 ${c.chkCount}건 · 시재점검 ${c.cashCount}건${incHo ? ` · 인수인계 ${c.hoCount}건` : ""}`; }
+function openMonthResetModal() { if (!isAdmin()) return notify("관리자 권한이 필요합니다."); document.getElementById("resetTargetMonth").value = todayStr().slice(0, 7); document.getElementById("resetIncludeHandover").checked = false; document.getElementById("resetPinStep1").value = ""; document.getElementById("resetConfirmWord").value = ""; document.getElementById("resetPinStep2").value = ""; document.getElementById("monthResetStep1").style.display = "block"; document.getElementById("monthResetStep2").style.display = "none"; updateMonthResetPreview(); document.getElementById("monthResetModal").classList.add("open"); }
+function closeMonthResetModal() { document.getElementById("monthResetModal").classList.remove("open"); }
+function backMonthResetStep1() { document.getElementById("monthResetStep2").style.display = "none"; document.getElementById("monthResetStep1").style.display = "block"; }
+function proceedMonthResetStep2() { const pin1 = document.getElementById("resetPinStep1").value.trim(); const word = document.getElementById("resetConfirmWord").value.trim(); const ym = document.getElementById("resetTargetMonth").value; if (!ym) return notify("초기화할 월을 선택해 주세요."); if (!verifyAdminPin(pin1)) return notify("1단계 검증 실패: 관리자 PIN 불일치"); if (word !== "초기화") return notify('확인 문구 칸에 "초기화"를 입력해 주세요.'); const incHo = Boolean(document.getElementById("resetIncludeHandover").checked); const c = getMonthResetCounts(ym, incHo); document.getElementById("resetFinalSummary").innerHTML = `<strong>⚠️ 최종 확인 (${esc(ym)} 월 데이터 삭제)</strong><br>출퇴근 ${c.attCount}건 · 업무체크 ${c.chkCount}건 · 시재점검 ${c.cashCount}건${incHo ? ` · 인수인계 ${c.hoCount}건` : ""}이 삭제됩니다.<br><span style="color:#166534;">구글 연동 URL과 기본 설정은 그대로 유지됩니다.</span>`; document.getElementById("resetPinStep2").value = ""; document.getElementById("monthResetStep1").style.display = "none"; document.getElementById("monthResetStep2").style.display = "block"; }
+async function executeMonthDataReset() { if (!isAdmin()) return; const pin2 = document.getElementById("resetPinStep2").value.trim(); if (!verifyAdminPin(pin2)) return notify("2단계 최종 검증 실패: 관리자 PIN 불일치"); const ym = document.getElementById("resetTargetMonth").value; const incHo = Boolean(document.getElementById("resetIncludeHandover").checked); DB.attendance = (DB.attendance || []).filter(a => !matchesMonthString(a.date, ym)); DB.checklistLogs = (DB.checklistLogs || []).filter(l => !matchesMonthString(l.date, ym)); DB.cashLogs = (DB.cashLogs || []).filter(c => !matchesMonthString(c.createdAt, ym)); if (incHo) DB.handover = (DB.handover || []).filter(h => !matchesMonthString(h.createdAt, ym)); saveDB(); closeMonthResetModal(); updateHomeBadges(); renderSyncScreen(); if (DB.gasUrl) { try { await syncTableToGoogle("Attendance", DB.attendance); await syncTableToGoogle("Checklist_Log", DB.checklistLogs); await syncTableToGoogle("Cash_Logs", DB.cashLogs); if (incHo) await syncTableToGoogle("Handover", DB.handover); } catch (e) {} } notify(`${ym} 월 데이터 초기화 완료! (구글 연동 URL 유지됨)`); }
 function saveGasUrl() {
   DB.gasUrl = document.getElementById("gasUrlInput").value.trim();
   saveDB();
@@ -3217,7 +3207,9 @@ function renderAdmin() {
       </div>
     `;
   } else if (adminTab === "tasks") {
+    const curMaxP = getMaxPhotosPerTask();
     box.innerHTML = `
+      <div class="card" style="background:#EFF6FF;border-color:#93C5FD;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div><strong>📸 업무당 사진 최대 등록 장수</strong><div style="font-size:12px;color:#1E40AF;margin-top:2px;">업무체크 1건당 올릴 수 있는 최대 사진 장수를 지정합니다.</div></div><div style="display:flex;gap:6px;align-items:center;"><select id="adminMaxPhotosSelect" style="width:92px;margin:0;padding:8px;">${[1,2,3,4,5,6,7,8,9,10].map(n => `<option value="${n}" ${curMaxP === n ? 'selected' : ''}>최대 ${n}장</option>`).join("")}</select><button class="btn" onclick="saveMaxPhotosSetting()">저장</button></div></div></div>
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <strong>시간대별 업무 (공통·오픈·미들·야간) 및 TTS 알람</strong>
@@ -3259,10 +3251,7 @@ function renderAdmin() {
         `).join("")}
       </div>
     `;
-  } else if (adminTab === "photos") {
-    const photoLogs = (DB.checklistLogs || []).filter(l => (l.localPhotoUri || (l.photoUrl && String(l.photoUrl).trim())));
-    box.innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div><strong>📸 업무 인증 사진함 (총 ${photoLogs.length}장)</strong><div style="font-size:12.5px;color:var(--muted);margin-top:2px;">근무자가 등록한 사진을 바로 미리보고, 터치하면 크게 볼 수 있습니다.</div></div><button class="btn btn-outline" onclick="pullAllFromGoogle(false)">🔄 최신 사진 불러오기</button></div></div>${photoLogs.length ? `<div class="photo-grid">${photoLogs.slice(0, 60).map(l => { const pUrl = normalizeDisplayPhotoUrl(l.localPhotoUri || l.photoUrl || "", 640); const fUrl = (l.localPhotoUri && l.photoUrl) ? normalizeDisplayPhotoUrl(l.photoUrl, 1000) : ""; const rawRef = l.photoUrl || l.localPhotoUri || ""; const cap = `[${l.date || ""} ${l.shift || ""}] ${l.taskTitle || ""} · ${l.workerName || ""} (${l.doneTime || ""})`; return `<div class="photo-card" onclick="openPhotoViewer('${esc(rawRef)}', '${esc(cap)}', '${esc(fUrl)}')"><img src="${esc(pUrl)}" data-raw-url="${esc(rawRef)}" data-fallback-url="${esc(fUrl)}" referrerpolicy="no-referrer" onerror="handlePhotoImgError(this)" alt="${esc(l.taskTitle || '업무 사진')}" /><div class="photo-card-meta"><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(l.taskTitle || "업무 인증")}</div><div style="color:var(--muted);font-size:11.5px;margin-top:2px;">${esc(l.date || "")} ${esc(l.doneTime || "")} · ${esc(l.workerName || "")}</div></div></div>`; }).join("")}</div>` : '<div class="card" style="text-align:center;color:var(--muted);padding:24px;">아직 등록된 업무 인증 사진이 없습니다.</div>'}`;
-  } else {
+  } else if (adminTab === "photos") { const flatPhotos = []; (DB.checklistLogs || []).forEach(l => { const es = getLogPhotoEntries(l); es.forEach((pe, idx) => flatPhotos.push({ log: l, pe, idx, total: es.length })); }); box.innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div><strong>📸 업무 인증 사진함 (총 ${flatPhotos.length}장 · 업무당 최대 ${getMaxPhotosPerTask()}장)</strong><div style="font-size:12.5px;color:var(--muted);margin-top:2px;">근무자가 등록한 사진을 미리보고 터치하면 크게 볼 수 있습니다.</div></div><button class="btn btn-outline" onclick="pullAllFromGoogle(false)">🔄 최신 사진 불러오기</button></div></div>${flatPhotos.length ? `<div class="photo-grid">${flatPhotos.slice(0, 80).map(item => { const l = item.log; const pe = item.pe; const numTag = item.total > 1 ? ` (${item.idx + 1}/${item.total})` : ""; const cap = `[${l.date || ""} ${l.shift || ""}] ${l.taskTitle || ""}${numTag} · ${l.workerName || ""} (${l.doneTime || ""})`; return `<div class="photo-card" onclick="openPhotoViewer('${esc(pe.raw)}', '${esc(cap)}', '${esc(pe.fallback)}')"><img src="${esc(pe.display)}" data-raw-url="${esc(pe.raw)}" data-fallback-url="${esc(pe.fallback)}" referrerpolicy="no-referrer" onerror="handlePhotoImgError(this)" alt="${esc(l.taskTitle || '업무 사진')}" /><div class="photo-card-meta"><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(l.taskTitle || "업무 인증")}${esc(numTag)}</div><div style="color:var(--muted);font-size:11.5px;margin-top:2px;">${esc(l.date || "")} ${esc(l.doneTime || "")} · ${esc(l.workerName || "")}</div></div></div>`; }).join("")}</div>` : '<div class="card" style="text-align:center;color:var(--muted);padding:24px;">아직 등록된 업무 인증 사진이 없습니다.</div>'}`; } else {
     box.innerHTML = `
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;">

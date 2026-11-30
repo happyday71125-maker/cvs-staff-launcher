@@ -3,6 +3,7 @@ package com.cvs.stafflauncher
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -18,6 +19,7 @@ import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
 import android.print.PrintAttributes
 import android.print.PrintManager
 import android.provider.MediaStore
@@ -500,6 +502,27 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun saveBackupJson(fileName: String, jsonContent: String): String {
+            return try {
+                val safeName = fileName.replace(Regex("[^a-zA-Z0-9가-힣._-]"), "_").ifBlank { "cvs_backup_${System.currentTimeMillis()}.json" }
+                val bytes = jsonContent.toByteArray(Charsets.UTF_8)
+                val internalDir = File(filesDir, "backups").apply { mkdirs() }
+                File(internalDir, safeName).writeBytes(bytes)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    val values = ContentValues().apply {
+                        put(MediaStore.Downloads.DISPLAY_NAME, safeName)
+                        put(MediaStore.Downloads.MIME_TYPE, "application/json")
+                        put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                    }
+                    val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                    if (uri != null) { contentResolver.openOutputStream(uri)?.use { it.write(bytes) }; return "Downloads/$safeName" }
+                }
+                val dlDir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: internalDir
+                val outFile = File(dlDir, safeName); outFile.writeBytes(bytes); outFile.absolutePath
+            } catch (_: Exception) { "" }
+        }
+
+        @JavascriptInterface
         fun showToast(msg: String) {
             runOnUiThread {
                 Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
@@ -523,7 +546,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 "${pInfo.versionName} (Build $code)"
             } catch (_: Exception) {
-                "1.4.0 (Build 5)"
+                "1.5.0 (Build 6)"
             }
         }
 
