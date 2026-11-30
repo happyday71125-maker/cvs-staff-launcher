@@ -7,6 +7,9 @@ on:
     branches: [ "main", "master" ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -14,6 +17,169 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Apply v1.4.0 source update if needed
+        run: |
+          python3 - << 'PYEOF'
+          from pathlib import Path
+          DST = Path(".")
+          gradle_path = DST / "app" / "build.gradle"
+          gradle_txt = gradle_path.read_text(encoding="utf-8")
+          if "versionCode 5" in gradle_txt:
+              print("Already at v1.4.0")
+              raise SystemExit(0)
+
+          assert "versionCode 4" in gradle_txt and 'versionName "1.3.0"' in gradle_txt
+          gradle_txt = gradle_txt.replace("versionCode 4", "versionCode 5").replace('versionName "1.3.0"', 'versionName "1.4.0"')
+          gradle_path.write_text(gradle_txt, encoding="utf-8")
+
+          kt_path = DST / "app" / "src" / "main" / "java" / "com" / "cvs" / "stafflauncher" / "MainActivity.kt"
+          kt_path.write_text(kt_path.read_text(encoding="utf-8").replace('"1.3.0 (Build 4)"', '"1.4.0 (Build 5)"'), encoding="utf-8")
+
+          html_path = DST / "app" / "src" / "main" / "assets" / "www" / "index.html"
+          html_txt = html_path.read_text(encoding="utf-8")
+
+          photo_viewer_css = (
+              ".photo-viewer-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.92); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 2500; padding: 16px; }\n"
+              "  .photo-viewer-bg.open { display: flex; }\n"
+              "  .photo-viewer-img { max-width: 100%; max-height: 76vh; border-radius: 10px; object-fit: contain; background: #000; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }\n"
+              "  .photo-viewer-bar { width: 100%; max-width: 560px; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; color: #fff; }\n"
+              "  .photo-tap-hint { font-size: 11.5px; color: var(--muted); margin-top: 4px; text-align: right; }\n"
+              "  .photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }\n"
+              "  .photo-card { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #fff; cursor: pointer; }\n"
+              "  .photo-card img { width: 100%; height: 135px; object-fit: cover; display: block; background: #F3F4F6; }\n"
+              "  .photo-card-meta { padding: 7px 8px; font-size: 12px; line-height: 1.35; }\n"
+              "  .thumb {"
+          )
+          assert ".thumb {" in html_txt
+          html_txt = html_txt.replace(".thumb {", photo_viewer_css, 1)
+
+          old_admin_tabs = "    <button class=\"tab\" onclick=\"setAdminTab('shelves', this)\">진열대 관리</button>\n  </div>"
+          new_admin_tabs = "    <button class=\"tab\" onclick=\"setAdminTab('shelves', this)\">진열대 관리</button>\n    <button class=\"tab\" onclick=\"setAdminTab('photos', this)\">📸 업무 사진함</button>\n  </div>"
+          assert old_admin_tabs in html_txt
+          html_txt = html_txt.replace(old_admin_tabs, new_admin_tabs, 1)
+
+          old_script_tag = "<script>\nconst STORAGE_KEY"
+          photo_modal_html = (
+              '<div class="photo-viewer-bg" id="photoViewerModal" onclick="if(event.target===this) closePhotoViewer();">\n'
+              '  <img id="photoViewerImg" class="photo-viewer-img" referrerpolicy="no-referrer" onerror="handlePhotoImgError(this)" alt="사진 크게 보기" />\n'
+              '  <div class="photo-viewer-bar">\n'
+              '    <div id="photoViewerCaption" style="font-size:13.5px;font-weight:600;flex:1;line-height:1.35;"></div>\n'
+              '    <div style="display:flex;gap:6px;flex-shrink:0;">\n'
+              '      <a id="photoViewerLink" href="#" target="_blank" class="btn-xs" style="background:#334155;color:#fff;text-decoration:none;display:none;">원본 ↗</a>\n'
+              '      <button class="btn-xs danger" onclick="closePhotoViewer()">✕ 닫기</button>\n'
+              '    </div>\n'
+              '  </div>\n'
+              '</div>\n\n<script>\nconst STORAGE_KEY'
+          )
+          assert old_script_tag in html_txt
+          html_txt = html_txt.replace(old_script_tag, photo_modal_html, 1)
+
+          old_esc_end = "    .replace(/'/g, \"&#39;\");\n}"
+          photo_helpers_js = (
+              "    .replace(/'/g, \"&#39;\");\n}\n"
+              "function extractDriveFileIdFromUrl(url) {\n"
+              "  if (!url) return \"\";\n"
+              "  const s = String(url);\n"
+              "  const m1 = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);\n"
+              "  if (m1) return m1[1];\n"
+              "  const m2 = s.match(/\\/d\\/([a-zA-Z0-9_-]+)/);\n"
+              "  if (m2) return m2[1];\n"
+              "  return \"\";\n"
+              "}\n"
+              "function normalizeDisplayPhotoUrl(url, size) {\n"
+              "  if (!url) return \"\";\n"
+              "  const s = String(url).trim();\n"
+              "  if (!s) return \"\";\n"
+              "  if (s.startsWith(\"file://\") || s.startsWith(\"data:image\")) return s;\n"
+              "  const fid = extractDriveFileIdFromUrl(s);\n"
+              "  if (fid && s.indexOf(\"drive.google.com\") > -1) return \"https://drive.google.com/thumbnail?id=\" + fid + \"&sz=w\" + (size || 1000);\n"
+              "  return s;\n"
+              "}\n"
+              "function handlePhotoImgError(imgEl) {\n"
+              "  if (!imgEl) return;\n"
+              "  const step = Number(imgEl.dataset.errStep || 0);\n"
+              "  const rawUrl = imgEl.dataset.rawUrl || imgEl.src || \"\";\n"
+              "  const fid = extractDriveFileIdFromUrl(rawUrl);\n"
+              "  if (step === 0 && fid) { imgEl.dataset.errStep = \"1\"; imgEl.src = \"https://lh3.googleusercontent.com/d/\" + fid + \"=w1000\"; return; }\n"
+              "  if (step <= 1 && imgEl.dataset.fallbackUrl && imgEl.src !== imgEl.dataset.fallbackUrl) { imgEl.dataset.errStep = \"2\"; imgEl.src = imgEl.dataset.fallbackUrl; return; }\n"
+              "  imgEl.dataset.errStep = \"3\";\n"
+              "  imgEl.alt = \"사진을 불러오지 못했습니다 (네트워크/공유 권한 확인)\";\n"
+              "}\n"
+              "function openPhotoViewer(rawUrl, captionText, fallbackUrl) {\n"
+              "  const modal = document.getElementById(\"photoViewerModal\");\n"
+              "  const img = document.getElementById(\"photoViewerImg\");\n"
+              "  const cap = document.getElementById(\"photoViewerCaption\");\n"
+              "  const link = document.getElementById(\"photoViewerLink\");\n"
+              "  if (!modal || !img) return;\n"
+              "  img.dataset.errStep = \"0\";\n"
+              "  img.dataset.rawUrl = rawUrl || \"\";\n"
+              "  img.dataset.fallbackUrl = fallbackUrl ? normalizeDisplayPhotoUrl(fallbackUrl, 1600) : \"\";\n"
+              "  img.src = normalizeDisplayPhotoUrl(rawUrl, 1600) || fallbackUrl || \"\";\n"
+              "  if (cap) cap.textContent = captionText || \"사진 크게 보기\";\n"
+              "  if (link) {\n"
+              "    const httpUrl = (rawUrl && String(rawUrl).startsWith(\"http\")) ? rawUrl : (fallbackUrl && String(fallbackUrl).startsWith(\"http\") ? fallbackUrl : \"\");\n"
+              "    if (httpUrl) { const fid = extractDriveFileIdFromUrl(httpUrl); link.href = fid ? (\"https://drive.google.com/file/d/\" + fid + \"/view\") : httpUrl; link.style.display = \"inline-flex\"; }\n"
+              "    else { link.style.display = \"none\"; }\n"
+              "  }\n"
+              "  modal.classList.add(\"open\");\n"
+              "}\n"
+              "function closePhotoViewer() { const modal = document.getElementById(\"photoViewerModal\"); if (modal) modal.classList.remove(\"open\"); }"
+          )
+          assert old_esc_end in html_txt
+          html_txt = html_txt.replace(old_esc_end, photo_helpers_js, 1)
+
+          old_chk_img = '    const displayImg = log ? (log.localPhotoUri || log.photoUrl || "") : "";'
+          new_chk_img = '    const displayImg = log ? normalizeDisplayPhotoUrl(log.localPhotoUri || log.photoUrl || "", 1000) : "";\n    const fallbackImg = log && log.localPhotoUri && log.photoUrl ? normalizeDisplayPhotoUrl(log.photoUrl, 1000) : "";'
+          assert old_chk_img in html_txt
+          html_txt = html_txt.replace(old_chk_img, new_chk_img, 1)
+
+          old_chk_thumb = "        ${displayImg ? `<img src=\"${esc(displayImg)}\" class=\"thumb\" />` : ''}"
+          new_chk_thumb = "        ${displayImg ? `<div style=\"margin-top:8px;\"><img src=\"${esc(displayImg)}\" data-raw-url=\"${esc(log.photoUrl || log.localPhotoUri || '')}\" data-fallback-url=\"${esc(fallbackImg)}\" referrerpolicy=\"no-referrer\" onerror=\"handlePhotoImgError(this)\" onclick=\"openPhotoViewer(this.dataset.rawUrl || this.src, '${esc(`[${t.shift}] ${t.title} · ${log.workerName} (${log.doneTime})`)}', this.dataset.fallbackUrl)\" class=\"thumb\" style=\"cursor:pointer;\" /><div class=\"photo-tap-hint\">🔍 사진을 터치하면 크게 볼 수 있습니다</div></div>` : ''}"
+          assert old_chk_thumb in html_txt
+          html_txt = html_txt.replace(old_chk_thumb, new_chk_thumb, 1)
+
+          old_shelf_img = '  const dispImg = shelf.localImageUri || shelf.imageUrl || "";'
+          new_shelf_img = '  const dispImg = normalizeDisplayPhotoUrl(shelf.localImageUri || shelf.imageUrl || "", 1000);\n  const shelfFallback = (shelf.localImageUri && shelf.imageUrl) ? normalizeDisplayPhotoUrl(shelf.imageUrl, 1000) : "";'
+          assert old_shelf_img in html_txt
+          html_txt = html_txt.replace(old_shelf_img, new_shelf_img, 1)
+
+          old_shelf_thumb = '    ${dispImg ? `<img src="${esc(dispImg)}" class="thumb" />` : `<div style="padding:24px;text-align:center;background:#F3F4F6;border-radius:10px;color:var(--muted);">기준 진열 사진 미등록</div>`}'
+          new_shelf_thumb = '    ${dispImg ? `<img src="${esc(dispImg)}" data-raw-url="${esc(shelf.imageUrl || shelf.localImageUri || \'\')}" data-fallback-url="${esc(shelfFallback)}" referrerpolicy="no-referrer" onerror="handlePhotoImgError(this)" onclick="openPhotoViewer(this.dataset.rawUrl || this.src, \'${esc(shelf.name)} 기준 진열 사진\', this.dataset.fallbackUrl)" class="thumb" style="cursor:pointer;" /><div class="photo-tap-hint">🔍 사진을 터치하면 크게 볼 수 있습니다</div>` : `<div style="padding:24px;text-align:center;background:#F3F4F6;border-radius:10px;color:var(--muted);">기준 진열 사진 미등록</div>`}'
+          assert old_shelf_thumb in html_txt
+          html_txt = html_txt.replace(old_shelf_thumb, new_shelf_thumb, 1)
+
+          old_pull_retry = "    await retryPendingLocalPhotoUploads();\n    const res = await fetch(DB.gasUrl);"
+          new_pull_retry = "    const retriedCount = await retryPendingLocalPhotoUploads();\n    if (retriedCount > 0) await syncTableToGoogle(\"Checklist_Log\", DB.checklistLogs);\n    const res = await fetch(DB.gasUrl);"
+          assert old_pull_retry in html_txt
+          html_txt = html_txt.replace(old_pull_retry, new_pull_retry, 1)
+          html_txt = html_txt.replace('"Web Preview 1.3.0"', '"Web Preview 1.4.0"')
+
+          old_admin_else = '  } else {\n    box.innerHTML = `\n      <div class="card">\n        <div style="display:flex;justify-content:space-between;align-items:center;">\n          <strong>매장 진열대 목록 관리</strong>'
+          new_admin_else = (
+              '  } else if (adminTab === "photos") {\n'
+              '    const photoLogs = (DB.checklistLogs || []).filter(l => (l.localPhotoUri || (l.photoUrl && String(l.photoUrl).trim())));\n'
+              '    box.innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div><strong>📸 업무 인증 사진함 (총 ${photoLogs.length}장)</strong><div style="font-size:12.5px;color:var(--muted);margin-top:2px;">근무자가 등록한 사진을 바로 미리보고, 터치하면 크게 볼 수 있습니다.</div></div><button class="btn btn-outline" onclick="pullAllFromGoogle(false)">🔄 최신 사진 불러오기</button></div></div>${photoLogs.length ? `<div class="photo-grid">${photoLogs.slice(0, 60).map(l => { const pUrl = normalizeDisplayPhotoUrl(l.localPhotoUri || l.photoUrl || "", 640); const fUrl = (l.localPhotoUri && l.photoUrl) ? normalizeDisplayPhotoUrl(l.photoUrl, 1000) : ""; const rawRef = l.photoUrl || l.localPhotoUri || ""; const cap = `[${l.date || ""} ${l.shift || ""}] ${l.taskTitle || ""} · ${l.workerName || ""} (${l.doneTime || ""})`; return `<div class="photo-card" onclick="openPhotoViewer(\'${esc(rawRef)}\', \'${esc(cap)}\', \'${esc(fUrl)}\')"><img src="${esc(pUrl)}" data-raw-url="${esc(rawRef)}" data-fallback-url="${esc(fUrl)}" referrerpolicy="no-referrer" onerror="handlePhotoImgError(this)" alt="${esc(l.taskTitle || \'업무 사진\')}" /><div class="photo-card-meta"><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(l.taskTitle || "업무 인증")}</div><div style="color:var(--muted);font-size:11.5px;margin-top:2px;">${esc(l.date || "")} ${esc(l.doneTime || "")} · ${esc(l.workerName || "")}</div></div></div>`; }).join("")}</div>` : \'<div class="card" style="text-align:center;color:var(--muted);padding:24px;">아직 등록된 업무 인증 사진이 없습니다.</div>\'}`;\n'
+              + old_admin_else
+          )
+          assert old_admin_else in html_txt
+          html_txt = html_txt.replace(old_admin_else, new_admin_else, 1)
+          html_path.write_text(html_txt, encoding="utf-8")
+
+          for rel in ["GITHUB_WORKFLOW_BACKUP_build-apk.yml", "README.md"]:
+              p = DST / rel
+              if p.exists():
+                  t = p.read_text(encoding="utf-8").replace("CvsStaffLauncher-APK-v1.3.0", "CvsStaffLauncher-APK-v1.4.0").replace("v1.3.0", "v1.4.0").replace("versionCode 4", "versionCode 5")
+                  p.write_text(t, encoding="utf-8")
+          print("Patched to v1.4.0!")
+          PYEOF
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if [ -n "$(git status --porcelain)" ]; then
+            git add app/build.gradle app/src/main/java/com/cvs/stafflauncher/MainActivity.kt app/src/main/assets/www/index.html README.md GITHUB_WORKFLOW_BACKUP_build-apk.yml
+            git commit -m "Release v1.4.0: Drive photo preview fix, tap-to-zoom viewer & admin photo gallery [skip ci]"
+            git push origin HEAD:main
+          fi
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -30,11 +196,10 @@ jobs:
       - name: Verify Fixed Keystore Exists
         run: |
           if [ ! -f app/debug.keystore ]; then
-            echo "ERROR: app/debug.keystore is missing! Updates would fail signature check."
+            echo "ERROR: app/debug.keystore is missing!"
             exit 1
           fi
           keytool -list -keystore app/debug.keystore -storepass android -alias androiddebugkey
-          echo "Fixed debug.keystore verified."
 
       - name: Build Debug APK
         run: gradle assembleDebug --stacktrace
@@ -42,6 +207,6 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CvsStaffLauncher-APK-v1.3.0
+          name: CvsStaffLauncher-APK-v1.4.0
           path: app/build/outputs/apk/debug/*.apk
           retention-days: 30
