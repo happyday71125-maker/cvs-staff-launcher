@@ -523,7 +523,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 "${pInfo.versionName} (Build $code)"
             } catch (_: Exception) {
-                "1.3.0 (Build 4)"
+                "1.4.0 (Build 5)"
             }
         }
 
