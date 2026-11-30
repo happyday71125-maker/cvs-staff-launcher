@@ -502,6 +502,27 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun saveCsvFile(fileName: String, csvContent: String): String {
+            return try {
+                val safeName = fileName.replace(Regex("[^a-zA-Z0-9가-힣._-]"), "_").ifBlank { "cvs_records_${System.currentTimeMillis()}.csv" }
+                val bytes = ("\uFEFF" + csvContent).toByteArray(Charsets.UTF_8)
+                val internalDir = File(filesDir, "exports").apply { mkdirs() }
+                File(internalDir, safeName).writeBytes(bytes)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    val values = ContentValues().apply {
+                        put(MediaStore.Downloads.DISPLAY_NAME, safeName)
+                        put(MediaStore.Downloads.MIME_TYPE, "text/csv")
+                        put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                    }
+                    val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                    if (uri != null) { contentResolver.openOutputStream(uri)?.use { it.write(bytes) }; return "Downloads/$safeName" }
+                }
+                val dlDir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: internalDir
+                val outFile = File(dlDir, safeName); outFile.writeBytes(bytes); outFile.absolutePath
+            } catch (_: Exception) { "" }
+        }
+
+        @JavascriptInterface
         fun saveBackupJson(fileName: String, jsonContent: String): String {
             return try {
                 val safeName = fileName.replace(Regex("[^a-zA-Z0-9가-힣._-]"), "_").ifBlank { "cvs_backup_${System.currentTimeMillis()}.json" }
@@ -546,7 +567,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 "${pInfo.versionName} (Build $code)"
             } catch (_: Exception) {
-                "1.5.0 (Build 6)"
+                "1.6.0 (Build 7)"
             }
         }
 
