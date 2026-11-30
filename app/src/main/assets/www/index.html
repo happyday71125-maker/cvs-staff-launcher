@@ -229,6 +229,16 @@
   .overdue-banner { display: none; background: #FEF2F2; border: 1.5px solid #EF4444; color: #991B1B; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
   .edited-tag { font-size: 11px; color: #B45309; background: #FEF3C7; padding: 1px 6px; border-radius: 999px; display: inline-block; margin-top: 3px; }
   td[rowspan] { vertical-align: middle; background: #F8FAFC; font-weight: 700; }
+  .chat-box { display: flex; flex-direction: column; gap: 10px; max-height: 56vh; overflow-y: auto; padding: 12px; background: #E2E8F0; border-radius: 12px; margin-bottom: 10px; }
+  .chat-row { display: flex; flex-direction: column; max-width: 82%; }
+  .chat-row.mine { align-self: flex-end; align-items: flex-end; }
+  .chat-row.other { align-self: flex-start; align-items: flex-start; }
+  .chat-sender { font-size: 11.5px; color: #334155; font-weight: 700; margin-bottom: 3px; }
+  .chat-bubble { padding: 9px 12px; border-radius: 14px; font-size: 14px; line-height: 1.45; word-break: break-word; white-space: pre-wrap; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+  .chat-row.mine .chat-bubble { background: #FEF08A; color: #1E293B; border-top-right-radius: 4px; }
+  .chat-row.other .chat-bubble { background: #FFFFFF; color: #1E293B; border-top-left-radius: 4px; }
+  .chat-time { font-size: 10.5px; color: #64748B; margin-top: 2px; }
+  .chat-input-bar { display: flex; gap: 6px; align-items: center; }
   .photo-tap-hint { font-size: 11.5px; color: var(--muted); margin-top: 4px; text-align: right; }
   .photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
   .photo-card { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #fff; cursor: pointer; }
@@ -309,61 +319,62 @@
 <main id="screen-home" class="screen active">
   <div class="section-label">
     <span>매장 업무 홈 런처</span>
-    <span id="homeLauncherModeTag"></span>
+    <div style="display:flex;align-items:center;gap:6px;"><span id="homeLauncherModeTag"></span><button class="btn-xs" onclick="openHomeEditModal()">✏️ 홈 편집</button></div>
   </div>
   <div id="overdueShiftBanner" class="overdue-banner" onclick="go('attendance')"></div>
-  <div class="launcher-grid">
-    <div class="tile" onclick="go('attendance')">
+  <div class="launcher-grid" id="homeLauncherGrid">
+    <div class="tile" data-tile-id="attendance" onclick="go('attendance')">
       <span class="tile-badge ok" id="badgeAtt">근무중</span>
       <div class="tile-icon">⏰</div>
       <div class="tile-title">출퇴근 체크</div>
       <div class="tile-sub">정시 ±15분 자동보정</div>
     </div>
-    <div class="tile" onclick="go('checklist')">
+    <div class="tile" data-tile-id="checklist" onclick="go('checklist')">
       <span class="tile-badge" id="badgeTasks">0</span>
       <div class="tile-icon">📸</div>
       <div class="tile-title">업무 체크 &amp; 사진</div>
       <div class="tile-sub">공통·시간대별 인증</div>
     </div>
-    <div class="tile" onclick="go('alarms')">
+    <div class="tile" data-tile-id="alarms" onclick="go('alarms')">
       <span class="tile-badge ok" id="badgeAlarms">TTS</span>
       <div class="tile-icon">🔔</div>
       <div class="tile-title">알람 · TTS 설정</div>
       <div class="tile-sub">음성 안내 · 수동 알람</div>
     </div>
-    <div class="tile" onclick="go('cash')">
+    <div class="tile" data-tile-id="cash" onclick="go('cash')">
       <div class="tile-icon">💰</div>
       <div class="tile-title">시재 점검 계산기</div>
       <div class="tile-sub">5만원~10원 과부족</div>
     </div>
-    <div class="tile" onclick="go('rules')">
+    <div class="tile" data-tile-id="rules" onclick="go('rules')">
       <div class="tile-icon">📖</div>
       <div class="tile-title">근무 규칙</div>
       <div class="tile-sub">큰 글씨 매뉴얼 뷰어</div>
     </div>
-    <div class="tile" onclick="go('shelves')">
+    <div class="tile" data-tile-id="shelves" onclick="go('shelves')">
       <div class="tile-icon">🧃</div>
       <div class="tile-title">진열대 상품 리스트</div>
       <div class="tile-sub">매대 사진 · 품목 안내</div>
     </div>
-    <div class="tile" onclick="go('records')">
+    <div class="tile" data-tile-id="records" onclick="go('records')">
       <div class="tile-icon">📊</div>
       <div class="tile-title">근무 기록 조회</div>
       <div class="tile-sub">개인·요일·월별 · 출력</div>
     </div>
-    <div class="tile" onclick="go('handover')">
+    <div class="tile" data-tile-id="handover" onclick="go('handover')">
       <span class="tile-badge" id="badgeHandover">0</span>
       <div class="tile-icon">📝</div>
       <div class="tile-title">인수인계 &amp; 소모품</div>
       <div class="tile-sub">전달사항 · 부족 신고</div>
     </div>
-    <div class="tile" onclick="go('expiry')"><span class="tile-badge" id="badgeExpiry" style="display:none;">0</span><div class="tile-icon">🗑️</div><div class="tile-title">폐기 · 유통기한</div><div class="tile-sub">D-day · TTS 자동알림</div></div>
-    <div class="tile" onclick="go('sync')">
+    <div class="tile" data-tile-id="expiry" onclick="go('expiry')"><span class="tile-badge" id="badgeExpiry" style="display:none;">0</span><div class="tile-icon">🗑️</div><div class="tile-title">폐기 · 유통기한</div><div class="tile-sub">D-day · TTS 자동알림</div></div>
+    <div class="tile" data-tile-id="chat" onclick="go('chat')"><span class="tile-badge" id="badgeChat" style="display:none;">0</span><div class="tile-icon">💬</div><div class="tile-title">매장 톡방</div><div class="tile-sub">실시간 대화 · 7일 자동정리</div></div>
+    <div class="tile" data-tile-id="sync" onclick="go('sync')">
       <div class="tile-icon">☁️</div>
       <div class="tile-title">구글 드라이브 연동</div>
       <div class="tile-sub">자동 동기화 · 사진 백업</div>
     </div>
-    <div class="tile tile-admin" id="tileAdmin" onclick="openAdminScreen()" style="display:none;">
+    <div class="tile tile-admin" data-tile-id="admin" id="tileAdmin" onclick="openAdminScreen()" style="display:none;">
       <div class="tile-icon">⚙️</div>
       <div class="tile-title">관리자 통합 설정</div>
       <div class="tile-sub">근무자·PIN·데이터 관리</div>
@@ -712,6 +723,7 @@
   <div class="card"><h3 style="margin-top:0;">➕ 폐기 예정 상품 등록 (근무자 · 관리자 모두 등록 가능)</h3><div class="row"><div><label>상품명</label><input id="expProdName" class="input" placeholder="예: 참치마요 삼각김밥" /></div><div><label>분류</label><select id="expCategory"><option value="도시락·삼각김밥">도시락·삼각김밥</option><option value="유제품·음료">유제품·음료</option><option value="즉석조리·치킨">즉석조리·치킨</option><option value="빵·디저트">빵·디저트</option><option value="기타">기타</option></select></div></div><div class="row"><div><label>폐기 날짜</label><input id="expDate" type="date" class="input" /></div><div><label>폐기 시각</label><input id="expTime" type="time" class="input" value="23:30" /></div></div><label>메모 (수량·위치 등)</label><input id="expMemo" class="input" placeholder="예: 2개 · 신선식품 2단 좌측" /><div style="display:flex;gap:14px;flex-wrap:wrap;margin:4px 0 10px;font-size:13.5px;"><label style="display:flex;align-items:center;gap:6px;margin:0;"><input type="checkbox" id="expTts30" checked style="width:17px;height:17px;" /> 🔊 30분 전 TTS 알림</label><label style="display:flex;align-items:center;gap:6px;margin:0;"><input type="checkbox" id="expTts10" checked style="width:17px;height:17px;" /> 🔊 10분 전 TTS 알림</label></div><button class="btn" style="width:100%;" onclick="addExpiryItem()">폐기 예정 등록</button></div>
   <div class="card"><h3 style="margin-top:0;">📋 폐기 예정 목록 (작성자 표시 · 수정/삭제는 관리자 전용)</h3><div id="expiryListBox"></div></div>
 </section>
+<section id="screen-chat" class="screen"><div class="page-header"><h2 class="page-title">💬 매장 톡방</h2><div style="display:flex;gap:6px;"><button class="btn btn-outline" style="padding:8px 10px;font-size:12.5px;" onclick="pollChatFromGoogle(false)">🔄 새로고침</button><button class="btn btn-gray" onclick="go('home')">홈으로</button></div></div><div class="card" style="padding:10px 12px;"><div style="font-size:12px;color:var(--muted);margin-bottom:8px;">🟢 대화 화면에서 5초마다 자동 동기화되며, <strong>7일이 지난 대화는 시트와 기기에서 자동 초기화</strong>됩니다.</div><div id="chatMessagesBox" class="chat-box"></div><div class="chat-input-bar"><input id="chatTextInput" class="input" style="margin-bottom:0;flex:1;" placeholder="메시지를 입력하세요..." onkeydown="if(event.key==='Enter') sendChatMessage();" /><button class="btn" onclick="sendChatMessage()">전송</button></div></div></section>
 <!-- 7. 구글 드라이브 & 스프레드시트 연동 -->
 <section id="screen-sync" class="screen">
   <div class="page-header">
@@ -831,6 +843,7 @@
   </div>
 </div>
 
+<div class="modal-bg" id="homeEditModal"><div class="modal"><h3 style="margin-top:0;">✏️ 내 홈 화면 편집</h3><p style="font-size:12.5px;color:var(--muted);margin-top:0;">현재 로그인한 계정에서만 적용됩니다. 순서(▲/▼)와 표시 여부를 원하는 대로 설정하세요.</p><div id="homeEditList" style="max-height:52vh;overflow-y:auto;margin-bottom:12px;"></div><div class="row" style="margin-bottom:8px;"><button class="btn btn-gray" onclick="closeHomeEditModal()">닫기</button><button class="btn" onclick="saveHomeEditLayout()">저장</button></div><button class="btn btn-outline" style="width:100%;" onclick="resetHomeEditLayout()">↺ 기본 세팅으로 되돌리기</button></div></div>
 <div class="modal-bg" id="adminPinConfirmModal"><div class="modal"><h3 id="adminPinConfirmTitle" style="margin-top:0;color:var(--danger);">🔐 관리자 비밀번호 확인</h3><p id="adminPinConfirmDesc" style="font-size:13px;color:var(--muted);margin-top:0;">실수 방지를 위해 관리자 PIN을 한 번 더 입력해 주세요.</p><input id="adminPinConfirmInput" type="password" inputmode="numeric" maxlength="8" class="input" placeholder="관리자 PIN 입력" onkeydown="if(event.key==='Enter') submitAdminPinConfirm();" /><div class="row"><button class="btn btn-gray" onclick="closeAdminPinConfirm()">취소</button><button class="btn btn-danger" onclick="submitAdminPinConfirm()">확인</button></div></div></div>
 <div class="photo-viewer-bg" id="photoViewerModal" onclick="if(event.target===this) closePhotoViewer();">
   <img id="photoViewerImg" class="photo-viewer-img" referrerpolicy="no-referrer" onerror="handlePhotoImgError(this)" alt="사진 크게 보기" />
@@ -951,6 +964,9 @@ const DEFAULT_DB = {
     }
   ],
   expiryItems: [],
+  chatMessages: [],
+  userHomeLayouts: {},
+  chatLastReadByUser: {},
   handover: [
     {
       id: "h1",
@@ -1033,6 +1049,9 @@ function loadDB() {
     if (!Array.isArray(merged.manualAlarms)) merged.manualAlarms = [];
     if (!Array.isArray(merged.cashLogs)) merged.cashLogs = [];
     if (!Array.isArray(merged.expiryItems)) merged.expiryItems = [];
+    if (!Array.isArray(merged.chatMessages)) merged.chatMessages = [];
+    if (!merged.userHomeLayouts || typeof merged.userHomeLayouts !== "object") merged.userHomeLayouts = {};
+    if (!merged.chatLastReadByUser || typeof merged.chatLastReadByUser !== "object") merged.chatLastReadByUser = {};
     if (!Array.isArray(merged.settings.shiftCategories) || !merged.settings.shiftCategories.length) merged.settings.shiftCategories = ["오픈", "미들", "야간"];
     if (!Array.isArray(merged.users) || !merged.users.length) merged.users = JSON.parse(JSON.stringify(DEFAULT_DB.users));
     if (!Array.isArray(merged.tasks)) merged.tasks = JSON.parse(JSON.stringify(DEFAULT_DB.tasks));
@@ -1054,6 +1073,8 @@ let DB = loadDB();
 let currentUser = null;
 let currentShiftFilter = "오픈";
 let pendingAdminPinCallback = null;
+let chatPollTimerId = null;
+let editingHomeDraft = null;
 let pendingPhotoTaskId = null;
 let readerCategory = "";
 let readerPageIdx = 0;
@@ -1176,6 +1197,7 @@ function go(screenName) {
   if (screenName === "attendance") renderAttendanceScreen();
   if (screenName === "checklist") { renderShiftTabs(); renderChecklist(); }
   if (screenName === "expiry") renderExpiryScreen();
+  if (screenName === "chat") { openChatScreen(); } else { stopChatPolling(); }
   if (screenName === "alarms") renderAlarmsScreen();
   if (screenName === "cash") renderCashScreen();
   if (screenName === "rules") renderRules();
@@ -1189,6 +1211,7 @@ function go(screenName) {
 function refreshAdminVisibility() {
   const admin = isAdmin();
   document.getElementById("tileAdmin").style.display = admin ? "flex" : "none";
+  applyUserHomeLayout();
   document.getElementById("pinnedAppsCard").style.display = admin ? "block" : "none";
   document.getElementById("dock-apps").style.display = admin ? "flex" : "none";
   document.getElementById("syncAdminDeviceCard").style.display = admin ? "block" : "none";
@@ -1252,7 +1275,7 @@ function refreshDeviceHud() {
         banner.style.display = "none";
         modeTag.textContent = "🏠 기본 홈 런처 실행중";
       } else {
-        banner.style.display = isAdmin() ? "flex" : "none";
+        banner.style.display = "none";
         modeTag.textContent = isAdmin() ? "일반 앱 모드" : "";
       }
     } catch (e) {}
@@ -1486,7 +1509,7 @@ function updateHomeBadges() {
   }
 
   const unconfirmed = DB.handover.filter(h => !h.confirmedBy).length;
-  refreshOverdueBanners(); const be = document.getElementById("badgeExpiry"); if (be) { const td = todayStr(); const u = (DB.expiryItems || []).filter(x => !x.done && String(x.expireDate || "") <= td).length; be.style.display = u > 0 ? "inline-block" : "none"; be.textContent = "오늘 " + u + "건"; }
+  refreshOverdueBanners(); updateChatBadge(); const be = document.getElementById("badgeExpiry"); if (be) { const td = todayStr(); const u = (DB.expiryItems || []).filter(x => !x.done && String(x.expireDate || "") <= td).length; be.style.display = u > 0 ? "inline-block" : "none"; be.textContent = "오늘 " + u + "건"; }
   const badgeHandover = document.getElementById("badgeHandover");
   if (badgeHandover) {
     badgeHandover.style.display = unconfirmed > 0 ? "inline-block" : "none";
@@ -2820,7 +2843,7 @@ function getProtectedLocalPhotoUris() {
 function renderSyncScreen() {
   const st = DB.settings || DEFAULT_DB.settings;
   document.getElementById("gasUrlInput").value = DB.gasUrl || "";
-  const ver = (window.AndroidBridge && window.AndroidBridge.getAppVersion) ? window.AndroidBridge.getAppVersion() : "Web Preview 1.6.0";
+  const ver = (window.AndroidBridge && window.AndroidBridge.getAppVersion) ? window.AndroidBridge.getAppVersion() : "Web Preview 1.7.0";
   document.getElementById("appVersionInfo").textContent = `앱 버전: ${ver} | 로컬 스키마: v${SCHEMA_VERSION} | 패키지: com.cvs.stafflauncher`;
   document.getElementById("syncAdminDeviceCard").style.display = isAdmin() ? "block" : "none"; const bc = document.getElementById("syncAdminBackupCard"); if (bc) bc.style.display = isAdmin() ? "block" : "none";
   const autoSyncOn = st.autoSyncEnabled !== false;
@@ -2915,6 +2938,25 @@ function openExpiryEditor(id) { if (!isAdmin()) return notify("관리자 전용 
 function deleteExpiryItem(id) { if (!isAdmin()) return notify("관리자 전용 기능입니다."); if (!confirm("삭제하시겠습니까?")) return; DB.expiryItems = (DB.expiryItems || []).filter(x => x.id !== id); saveDB(); syncTableToGoogle("Expiry_Logs", DB.expiryItems).catch(() => {}); registerNativeAlarms(); updateHomeBadges(); renderExpiryScreen(); notify("삭제되었습니다."); }
 function exportRecordsCsv() { const month = document.getElementById("recMonth").value || todayStr().slice(0,7); const worker = document.getElementById("recWorkerFilter").value; let rows = DB.attendance.filter(a => String(a.date || "").startsWith(month)); if (worker !== "ALL") rows = rows.filter(a => a.workerName === worker); const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; const lines = [["날짜","요일","근무자","구분","대타대상","인정출근","인정퇴근","실제출근","실제퇴근","인정시간(h)","비고","수정이력"].map(q).join(",")]; rows.forEach(r => lines.push([r.date,r.dayOfWeek,r.workerName,r.type,r.subTarget||"",r.clockIn,r.clockOut||"근무중",r.rawClockIn||"",r.rawClockOut||"",r.hours||0,r.note||"",r.editedInfo||""].map(q).join(","))); const csv = lines.join("\r\n"); const fn = `근무기록_${month}${worker!=="ALL"?"_"+worker:""}.csv`; if (window.AndroidBridge && window.AndroidBridge.saveCsvFile) { const s = window.AndroidBridge.saveCsvFile(fn, csv); if (s) return notify(`엑셀(CSV) 저장 완료: ${s}`); } const b = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = fn; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); notify(`CSV 다운로드 완료: ${fn}`); }
 function deleteSingleTaskPhoto(logId, photoIdx) { if (!currentUser) return openLoginModal(); const log = DB.checklistLogs.find(l => l.id === logId); if (!log) return; if (!isAdmin() && log.workerName !== currentUser.name) return notify("본인이 등록한 사진만 삭제할 수 있습니다."); if (!confirm("이 사진을 삭제하시겠습니까?")) return; const urls = String(log.photoUrl || "").split("|").map(s => s.trim()).filter(Boolean); const locals = Array.isArray(log.localPhotoUris) && log.localPhotoUris.length ? log.localPhotoUris.slice() : (log.localPhotoUri ? String(log.localPhotoUri).split("|").map(s => s.trim()).filter(Boolean) : []); if (photoIdx < urls.length) urls.splice(photoIdx, 1); if (photoIdx < locals.length) locals.splice(photoIdx, 1); log.photoUrl = urls.join("|"); log.localPhotoUris = locals; log.localPhotoUri = locals.join("|"); log.editedInfo = `사진삭제 (${nowTimeStr()} · ${currentUser.name})`; if (!urls.length && !locals.length) DB.checklistLogs = DB.checklistLogs.filter(l => l.id !== logId); saveDB(); syncTableToGoogle("Checklist_Log", DB.checklistLogs).catch(() => {}); updateHomeBadges(); renderChecklist(); notify("사진이 삭제되었습니다."); }
+const DEFAULT_HOME_TILE_ORDER = ["attendance","checklist","alarms","cash","rules","shelves","records","handover","expiry","chat","sync","admin"];
+const HOME_TILE_LABELS = { attendance:"⏰ 출퇴근 체크", checklist:"📸 업무 체크 & 사진", alarms:"🔔 알람 · TTS 설정", cash:"💰 시재 점검 계산기", rules:"📖 근무 규칙", shelves:"🧃 진열대 상품 리스트", records:"📊 근무 기록 조회", handover:"📝 인수인계 & 소모품", expiry:"🗑️ 폐기 · 유통기한", chat:"💬 매장 톡방", sync:"☁️ 구글 드라이브 연동", admin:"⚙️ 관리자 통합 설정" };
+function getCurrentUserHomeLayout() { const uid = currentUser ? currentUser.id : "_default"; const sv = (DB.userHomeLayouts && DB.userHomeLayouts[uid]) ? DB.userHomeLayouts[uid] : null; const order = []; if (sv && Array.isArray(sv.order)) sv.order.forEach(id => { if (DEFAULT_HOME_TILE_ORDER.includes(id) && !order.includes(id)) order.push(id); }); DEFAULT_HOME_TILE_ORDER.forEach(id => { if (!order.includes(id)) order.push(id); }); const hidden = (sv && Array.isArray(sv.hidden)) ? sv.hidden.filter(id => DEFAULT_HOME_TILE_ORDER.includes(id)) : []; return { order, hidden }; }
+function applyUserHomeLayout() { const grid = document.getElementById("homeLauncherGrid"); if (!grid) return; const layout = getCurrentUserHomeLayout(); const admin = isAdmin(); layout.order.forEach(id => { const el = grid.querySelector(`[data-tile-id="${id}"]`); if (!el) return; grid.appendChild(el); el.style.display = (id === "admin") ? ((admin && !layout.hidden.includes("admin")) ? "flex" : "none") : (layout.hidden.includes(id) ? "none" : "flex"); }); }
+function openHomeEditModal() { if (!currentUser) return openLoginModal(); const cur = getCurrentUserHomeLayout(); const admin = isAdmin(); editingHomeDraft = { order: cur.order.filter(id => admin || id !== "admin"), hidden: cur.hidden.slice() }; renderHomeEditList(); document.getElementById("homeEditModal").classList.add("open"); }
+function closeHomeEditModal() { document.getElementById("homeEditModal").classList.remove("open"); }
+function renderHomeEditList() { const box = document.getElementById("homeEditList"); if (!box || !editingHomeDraft) return; box.innerHTML = editingHomeDraft.order.map((id, idx) => `<div class="list-item" style="padding:8px 4px;"><label style="display:flex;align-items:center;gap:8px;margin:0;flex:1;font-size:14px;color:var(--text);"><input type="checkbox" ${!editingHomeDraft.hidden.includes(id) ? "checked" : ""} onchange="toggleHomeDraftTile('${id}', this.checked)" style="width:18px;height:18px;" /><span>${esc(HOME_TILE_LABELS[id] || id)}</span></label><div style="display:flex;gap:4px;"><button class="btn-xs" ${idx===0?"disabled":""} onclick="moveHomeDraftTile(${idx},-1)">▲</button><button class="btn-xs" ${idx===editingHomeDraft.order.length-1?"disabled":""} onclick="moveHomeDraftTile(${idx},1)">▼</button></div></div>`).join(""); }
+function toggleHomeDraftTile(id, checked) { if (!editingHomeDraft) return; if (checked) editingHomeDraft.hidden = editingHomeDraft.hidden.filter(x => x !== id); else if (!editingHomeDraft.hidden.includes(id)) editingHomeDraft.hidden.push(id); }
+function moveHomeDraftTile(idx, delta) { if (!editingHomeDraft) return; const t = idx + delta; if (t < 0 || t >= editingHomeDraft.order.length) return; const a = editingHomeDraft.order; [a[idx], a[t]] = [a[t], a[idx]]; renderHomeEditList(); }
+function saveHomeEditLayout() { if (!currentUser || !editingHomeDraft) return; if (!DB.userHomeLayouts) DB.userHomeLayouts = {}; DB.userHomeLayouts[currentUser.id] = { order: editingHomeDraft.order.slice(), hidden: editingHomeDraft.hidden.slice() }; saveDB(); applyUserHomeLayout(); closeHomeEditModal(); notify(`${currentUser.name}님의 홈 화면 배치가 저장되었습니다.`); }
+function resetHomeEditLayout() { if (!currentUser) return; if (DB.userHomeLayouts && DB.userHomeLayouts[currentUser.id]) delete DB.userHomeLayouts[currentUser.id]; saveDB(); applyUserHomeLayout(); closeHomeEditModal(); notify("기본 홈 화면 세팅으로 되돌렸습니다."); }
+function pruneLocalChatMessages() { const cut = Date.now() - 7*24*3600*1000; const prev = (DB.chatMessages || []).length; DB.chatMessages = (DB.chatMessages || []).filter(m => !m.timestampMs || Number(m.timestampMs) >= cut); if (DB.chatMessages.length !== prev) saveDB(); }
+function openChatScreen() { pruneLocalChatMessages(); markChatAsRead(); renderChatMessages(); pollChatFromGoogle(true); stopChatPolling(); chatPollTimerId = setInterval(() => { if (currentScreen === "chat") pollChatFromGoogle(true); }, 5000); }
+function stopChatPolling() { if (chatPollTimerId) { clearInterval(chatPollTimerId); chatPollTimerId = null; } }
+function markChatAsRead() { if (!currentUser) return; if (!DB.chatLastReadByUser) DB.chatLastReadByUser = {}; DB.chatLastReadByUser[currentUser.id] = Date.now(); saveDB(); updateChatBadge(); }
+function updateChatBadge() { const b = document.getElementById("badgeChat"); if (!b) return; pruneLocalChatMessages(); const uid = currentUser ? currentUser.id : ""; const lr = (DB.chatLastReadByUser && uid) ? Number(DB.chatLastReadByUser[uid] || 0) : 0; const u = (DB.chatMessages || []).filter(m => Number(m.timestampMs || 0) > lr && (!uid || m.senderId !== uid)).length; b.style.display = u > 0 ? "inline-block" : "none"; b.textContent = u > 99 ? "99+" : String(u); }
+function renderChatMessages() { pruneLocalChatMessages(); const box = document.getElementById("chatMessagesBox"); if (!box) return; const msgs = (DB.chatMessages || []).slice().sort((a,b) => Number(a.timestampMs||0) - Number(b.timestampMs||0)); if (!msgs.length) { box.innerHTML = "<div style='text-align:center;color:#64748B;padding:28px 10px;font-size:13px;'>아직 대화가 없습니다. 첫 메시지를 보내 보세요!</div>"; return; } const myId = currentUser ? currentUser.id : ""; const myName = currentUser ? currentUser.name : ""; box.innerHTML = msgs.map(m => { const mine = (myId && m.senderId === myId) || (myName && m.senderName === myName); return `<div class="chat-row ${mine?"mine":"other"}">${mine ? "" : `<div class="chat-sender">${esc(m.senderName||"근무자")}${m.senderRole==="admin"?" [관리자]":""}</div>`}<div class="chat-bubble">${esc(m.text||"")}</div><div class="chat-time">${esc(String(m.createdAt||"").slice(5,16))}</div></div>`; }).join(""); box.scrollTop = box.scrollHeight; }
+async function sendChatMessage() { if (!currentUser) return openLoginModal(); const inp = document.getElementById("chatTextInput"); const text = (inp.value || "").trim(); if (!text) return; const now = Date.now(); const msg = { id: "msg_" + now + "_" + Math.floor(Math.random()*1000), createdAt: todayStr() + " " + nowTimeStr(), timestampMs: now, senderId: currentUser.id, senderName: currentUser.name, senderRole: currentUser.role || "staff", text }; inp.value = ""; DB.chatMessages.push(msg); markChatAsRead(); saveDB(); renderChatMessages(); await pushSingleRow("Chat_Messages", msg); setTimeout(() => pollChatFromGoogle(true), 1200); }
+async function pollChatFromGoogle(silent) { if (!DB.gasUrl) { if (!silent) notify("먼저 구글 드라이브 연동 URL을 등록해 주세요."); return; } try { const sep = DB.gasUrl.indexOf("?") > -1 ? "&" : "?"; const res = await fetch(DB.gasUrl + sep + "action=getChat"); const json = await res.json(); if (json.status === "ok" && Array.isArray(json.Chat_Messages)) { const mm = {}; json.Chat_Messages.forEach(m => { if (m.id) mm[m.id] = m; }); (DB.chatMessages || []).forEach(m => { if (m.id && !mm[m.id] && Date.now() - Number(m.timestampMs||0) < 30000) mm[m.id] = m; }); DB.chatMessages = Object.values(mm); pruneLocalChatMessages(); saveDB(); if (currentScreen === "chat") { markChatAsRead(); renderChatMessages(); } else { updateChatBadge(); } if (!silent) notify("최신 대화를 불러왔습니다."); } } catch (e) { if (!silent) notify("대화 불러오기 실패: 최신 Code.gs 배포를 확인해 주세요."); } }
 function verifyAdminPin(p) { const s = String(p || "").trim(); return Boolean(s) && DB.users.some(u => u.active && u.role === "admin" && String(u.pin).trim() === s); }
 function exportFullBackupJson() { if (!isAdmin()) return notify("관리자 권한이 필요합니다."); const n = new Date(); const st = n.getFullYear() + String(n.getMonth()+1).padStart(2,"0") + String(n.getDate()).padStart(2,"0") + "_" + String(n.getHours()).padStart(2,"0") + String(n.getMinutes()).padStart(2,"0"); const fn = `CvsStaffLauncher_Backup_${st}.json`; const pl = JSON.stringify({ app: "CvsStaffLauncher", version: "1.5.0", exportedAt: n.toISOString(), data: DB }, null, 2); if (window.AndroidBridge && window.AndroidBridge.saveBackupJson) { const p = window.AndroidBridge.saveBackupJson(fn, pl); if (p) { notify(`전체 백업 완료: ${p}`); const m = document.getElementById("syncStatusMsg"); if (m) m.textContent = `✅ 전체 백업 저장 완료 (${p})`; return; } } const blob = new Blob([pl], { type: "application/json;charset=utf-8" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fn; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); notify(`백업 파일(${fn}) 다운로드 완료`); }
 function triggerRestoreBackupJson() { if (!isAdmin()) return notify("관리자 권한이 필요합니다."); const inp = document.getElementById("backupRestoreInput"); if (inp) { inp.value = ""; inp.click(); } }
@@ -2927,7 +2969,9 @@ function closeMonthResetModal() { document.getElementById("monthResetModal").cla
 function backMonthResetStep1() { document.getElementById("monthResetStep2").style.display = "none"; document.getElementById("monthResetStep1").style.display = "block"; }
 function proceedMonthResetStep2() { const pin1 = document.getElementById("resetPinStep1").value.trim(); const word = document.getElementById("resetConfirmWord").value.trim(); const ym = document.getElementById("resetTargetMonth").value; if (!ym) return notify("초기화할 월을 선택해 주세요."); if (!verifyAdminPin(pin1)) return notify("1단계 검증 실패: 관리자 PIN 불일치"); if (word !== "초기화") return notify('확인 문구 칸에 "초기화"를 입력해 주세요.'); const incHo = Boolean(document.getElementById("resetIncludeHandover").checked); const c = getMonthResetCounts(ym, incHo); document.getElementById("resetFinalSummary").innerHTML = `<strong>⚠️ 최종 확인 (${esc(ym)} 월 데이터 삭제)</strong><br>출퇴근 ${c.attCount}건 · 업무체크 ${c.chkCount}건 · 시재점검 ${c.cashCount}건${incHo ? ` · 인수인계 ${c.hoCount}건` : ""}이 삭제됩니다.<br><span style="color:#166534;">구글 연동 URL과 기본 설정은 그대로 유지됩니다.</span>`; document.getElementById("resetPinStep2").value = ""; document.getElementById("monthResetStep1").style.display = "none"; document.getElementById("monthResetStep2").style.display = "block"; }
 async function executeMonthDataReset() { if (!isAdmin()) return; const pin2 = document.getElementById("resetPinStep2").value.trim(); if (!verifyAdminPin(pin2)) return notify("2단계 최종 검증 실패: 관리자 PIN 불일치"); const ym = document.getElementById("resetTargetMonth").value; const incHo = Boolean(document.getElementById("resetIncludeHandover").checked); DB.attendance = (DB.attendance || []).filter(a => !matchesMonthString(a.date, ym)); DB.checklistLogs = (DB.checklistLogs || []).filter(l => !matchesMonthString(l.date, ym)); DB.cashLogs = (DB.cashLogs || []).filter(c => !matchesMonthString(c.createdAt, ym)); if (incHo) DB.handover = (DB.handover || []).filter(h => !matchesMonthString(h.createdAt, ym)); saveDB(); closeMonthResetModal(); updateHomeBadges(); renderSyncScreen(); if (DB.gasUrl) { try { await syncTableToGoogle("Attendance", DB.attendance); await syncTableToGoogle("Checklist_Log", DB.checklistLogs); await syncTableToGoogle("Cash_Logs", DB.cashLogs); if (incHo) await syncTableToGoogle("Handover", DB.handover);
-    await syncTableToGoogle("Expiry_Logs", DB.expiryItems); } catch (e) {} } notify(`${ym} 월 데이터 초기화 완료! (구글 연동 URL 유지됨)`); }
+    await syncTableToGoogle("Expiry_Logs", DB.expiryItems);
+    pruneLocalChatMessages();
+    await syncTableToGoogle("Chat_Messages", DB.chatMessages); } catch (e) {} } notify(`${ym} 월 데이터 초기화 완료! (구글 연동 URL 유지됨)`); }
 function saveGasUrl() {
   DB.gasUrl = document.getElementById("gasUrlInput").value.trim();
   saveDB();
@@ -3071,6 +3115,7 @@ async function pullAllFromGoogle(silent) {
       DB.shelves = json.Shelves.map(s => Object.assign({}, s, { localImageUri: shelfLocalMap[s.id] || s.localImageUri || "" }));
     }
     if (Array.isArray(json.Handover) && json.Handover.length) DB.handover = json.Handover;
+    if (Array.isArray(json.Chat_Messages)) { DB.chatMessages = json.Chat_Messages; pruneLocalChatMessages(); }
     if (Array.isArray(json.Expiry_Logs) && json.Expiry_Logs.length) DB.expiryItems = json.Expiry_Logs.map(x => Object.assign({}, x, { tts30: x.tts30 === true || String(x.tts30).toLowerCase() === "true", tts10: x.tts10 === true || String(x.tts10).toLowerCase() === "true", done: x.done === true || String(x.done).toLowerCase() === "true" }));
 
     saveDB();

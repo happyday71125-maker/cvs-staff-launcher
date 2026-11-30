@@ -12,8 +12,8 @@ android {
         minSdk 26
         targetSdk 34
         // 업데이트 시마다 versionCode를 1씩 증가시켜야 덮어쓰기 업데이트가 가능합니다.
-        versionCode 7
-        versionName "1.6.0"
+        versionCode 8
+        versionName "1.7.0"
     }
 
     // GitHub Actions 환경에서도 매번 동일한 서명을 유지하여 패키지 충돌을 방지합니다.

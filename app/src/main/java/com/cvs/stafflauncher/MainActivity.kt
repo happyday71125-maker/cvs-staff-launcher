@@ -567,7 +567,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 "${pInfo.versionName} (Build $code)"
             } catch (_: Exception) {
-                "1.6.0 (Build 7)"
+                "1.7.0 (Build 8)"
             }
         }
 
