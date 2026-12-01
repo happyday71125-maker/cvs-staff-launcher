@@ -77,17 +77,17 @@ def patch_index_html():
         "badgeTasks staff scope",
     )
 
-    s = sub_once(
+    s = re.sub(
+        r'\.\.\.DB\.tasks\.filter\(t => t\.alarmEnabled !== false\)\.map\(',
+        '...DB.tasks.filter(t => t.alarmEnabled !== false && String(t.time || "").trim()).map(',
         s,
-        r'\.\.\.DB\.tasks\.filter\(t => t\.alarmEnabled !== false\)\.map\(t => \(\{ time: t\.time, title: `\[\$\{t\.shift\}\] \$\{t\.title\}` \}\)\),',
-        '...DB.tasks.filter(t => t.alarmEnabled !== false && String(t.time || "").trim()).map(t => ({ time: t.time, title: `[${t.shift}] ${t.title}` })),',
-        "updateClockAndAlarm skip no-time tasks",
+        count=1,
     )
 
     s = sub_once(
         s,
-        r'  const subStrip = document\.getElementById\("staffSubStrip"\);\s*if \(subStrip\) \{\s*subStrip\.style\.display = isStaff \? "flex" : "none";\s*\}',
-        '  const subStrip = document.getElementById("staffSubStrip");\n  if (subStrip) subStrip.style.display = "none";',
+        r'const subStrip = document\.getElementById\("staffSubStrip"\);\s*if \(subStrip\) \{\s*subStrip\.style\.display = isStaff \? "flex" : "none";\s*\}',
+        'const subStrip = document.getElementById("staffSubStrip");\n  if (subStrip) subStrip.style.display = "none";',
         "hide staffSubStrip",
     )
 
@@ -98,35 +98,18 @@ def patch_index_html():
         "STAFF_CORE_TILE_ORDER 8 tiles",
     )
 
-    s = sub_once(
+    s = re.sub(
+        r'(const items = DB\.tasks\.filter\([^\n;]+?\))(?:\.slice\(\))?\.sort\([^\n;]+?\);',
+        r'\1;',
         s,
-        r'const items = DB\.tasks\.filter\(t => currentShiftFilter === "전체" \|\| t\.shift === currentShiftFilter \|\| t\.shift === "공통"\)\.slice\(\)\.sort\(\(a, b\) => String\(a\.time \|\| ""\)\.localeCompare\(String\(b\.time \|\| ""\)\)\);',
-        'const items = DB.tasks.filter(t => currentShiftFilter === "전체" || t.shift === currentShiftFilter || t.shift === "공통");',
-        "renderChecklist keep order",
     )
 
-    s = sub_once(
+    s = s.replace('${esc(t.shift)} ${esc(t.time)}', '${esc(t.shift)} ${esc(t.time || "상시")}')
+    s = s.replace('t.alarmEnabled !== false && t.ttsEnabled !== false', 't.time && t.alarmEnabled !== false && t.ttsEnabled !== false')
+    s = re.sub(
+        r'(<button class="btn-xs" onclick="openTaskEditor\(\$\{Number\(t\.id\)\}\)">✏️ 수정</button>)',
+        r'<button class="btn-xs" onclick="moveTaskOrder(${Number(t.id)}, -1)" title="위로">▲</button><button class="btn-xs" onclick="moveTaskOrder(${Number(t.id)}, 1)" title="아래로">▼</button>\1',
         s,
-        r'<span class="badge" style="background:\$\{t\.shift === \'공통\' \? \'var\(--info\)\' : \'var\(--primary\)\'\};">\$\{esc\(t\.shift\)\} \$\{esc\(t\.time\)\}</span>',
-        '<span class="badge" style="background:${t.shift === \'공통\' ? \'var(--info)\' : \'var(--primary)\'};">${esc(t.shift)} ${esc(t.time || "상시")}</span>',
-        "renderChecklist time badge",
-    )
-
-    s = sub_once(
-        s,
-        r'\$\{t\.alarmEnabled !== false && t\.ttsEnabled !== false \? \'<span class="badge badge-info">🔊 TTS</span>\' : \'\'\}',
-        '${t.time && t.alarmEnabled !== false && t.ttsEnabled !== false ? \'<span class="badge badge-info">🔊 TTS</span>\' : \'\'}',
-        "renderChecklist TTS badge guard",
-    )
-
-    s = sub_once(
-        s,
-        r'<button class="btn-xs" onclick="openTaskEditor\(\$\{Number\(t\.id\)\}\)">✏️ 수정</button>\s*<button class="btn-xs danger" onclick="deleteTask\(\$\{Number\(t\.id\)\}\)">🗑️</button>',
-        '''<button class="btn-xs" onclick="moveTaskOrder(${Number(t.id)}, -1)" title="위로">▲</button>
-                <button class="btn-xs" onclick="moveTaskOrder(${Number(t.id)}, 1)" title="아래로">▼</button>
-                <button class="btn-xs" onclick="openTaskEditor(${Number(t.id)})">✏️ 수정</button>
-                <button class="btn-xs danger" onclick="deleteTask(${Number(t.id)})">🗑️</button>''',
-        "renderChecklist reorder buttons",
     )
 
     s = sub_once(
@@ -228,26 +211,6 @@ function openTaskEditor(taskId) {
     updateClockAndAlarm();
     updateHomeBadges();''',
         "openTaskEditor optional time + reorder",
-    )
-
-    s = sub_once(
-        s,
-        r'\$\{DB\.tasks\.map\(t => `\s*<div class="list-item">\s*<div style="flex:1;">\s*<span class="badge" style="background:\$\{t\.shift === \'공통\' \? \'var\(--info\)\' : \'var\(--primary\)\'\};">\$\{esc\(t\.shift\)\} \$\{esc\(t\.time\)\}</span>\s*<strong style="margin-left:4px;">\$\{esc\(t\.title\)\}</strong> \$\{t\.requirePhoto \? \'📸\' : \'\'\} \$\{t\.ttsEnabled !== false \? \'🔊\' : \'\'\}\s*</div>\s*<div style="display:flex;gap:5px;">\s*<button class="btn-xs" onclick="openTaskEditor\(\$\{Number\(t\.id\)\}\)">✏️ 수정</button>\s*<button class="btn-xs danger" onclick="deleteTask\(\$\{Number\(t\.id\)\}\)">🗑️</button>\s*</div>\s*</div>\s*`\)\.join\(""\)\}',
-        '''${DB.tasks.map((t, idx) => `
-          <div class="list-item">
-            <div style="flex:1;">
-              <span class="badge" style="background:${t.shift === '공통' ? 'var(--info)' : 'var(--primary)'};">${esc(t.shift)} ${esc(t.time || '상시')}</span>
-              <strong style="margin-left:4px;">${esc(t.title)}</strong> ${t.requirePhoto ? '📸' : ''} ${t.time && t.ttsEnabled !== false ? '🔊' : ''}
-            </div>
-            <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">
-              <button class="btn-xs" ${idx === 0 ? 'disabled' : ''} onclick="moveTaskOrder(${Number(t.id)}, -1)">▲</button>
-              <button class="btn-xs" ${idx === DB.tasks.length - 1 ? 'disabled' : ''} onclick="moveTaskOrder(${Number(t.id)}, 1)">▼</button>
-              <button class="btn-xs" onclick="openTaskEditor(${Number(t.id)})">✏️ 수정</button>
-              <button class="btn-xs danger" onclick="deleteTask(${Number(t.id)})">🗑️</button>
-            </div>
-          </div>
-        `).join("")}''',
-        "admin tasks reorder buttons",
     )
 
     s = sub_once(
