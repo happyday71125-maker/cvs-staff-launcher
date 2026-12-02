@@ -71,9 +71,9 @@ def patch_code_gs():
         'Handover: ["id", "createdAt", "author", "type", "targetWorker", "targetDate", "content", "confirmedBy"]',
         s,
     )
-    if '"targetDate"' not in s.split("DATE_COLS")[1].split(";")[0]:
+    if "DATE_COLS" in s and '"targetDate"' not in s.split("DATE_COLS")[1].split(";")[0]:
         s = s.replace('const DATE_COLS = ["date", "expireDate"];', 'const DATE_COLS = ["date", "expireDate", "targetDate"];')
-    if '"targetDate"' not in s.split("TEXT_COLS")[1].split(";")[0]:
+    if "TEXT_COLS" in s and '"targetDate"' not in s.split("TEXT_COLS")[1].split(";")[0]:
         s = s.replace('const TEXT_COLS = ["pin", "date", "expireDate",', 'const TEXT_COLS = ["pin", "date", "expireDate", "targetDate",')
     open(p, "w", encoding="utf-8").write(s)
 
