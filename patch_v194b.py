@@ -29,8 +29,5 @@ n += ';}\nDB.users=(DB.users||[]).map(u=>u.role==="admin"?u:Object.assign({},u,'
 n += '{defaultShift:normShift(u.defaultShift)}));\nDB.chatMessages=(DB.chatMess'
 n += 'ages||[]).map(normChat).filter(Boolean);'
 s = rp(s, o, n)
-o = 'ifn = 'if (dockAtt) dockAtt.style.display = admin ? "flex" : "none"; const dS=d'
-n += 'ocument.getElementById("dock-sync"); if(dS)dS.style.display=admin?"none"'
-n += ':"flex";'
-s = rp(s, o, n)
-a = 'function renderLoginFilterBar() {'
+open(p, "w", encoding="utf-8").write(s)
+print("194b ok")
