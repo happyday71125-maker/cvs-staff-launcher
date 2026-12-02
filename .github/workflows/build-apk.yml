@@ -161,6 +161,8 @@ jobs:
         run: python3 patch_v195.py .
       - name: Apply v1.9.6 Post-Fix
         run: python3 patch_v196_fix.py post .
+      - name: Apply v1.9.7 Patch
+        run: python3 patch_v197.py .
         
       - name: Build Debug APK
         run: gradle assembleDebug --stacktrace
@@ -168,6 +170,6 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CvsStaffLauncher-APK-v1.9.6
+          name: CvsStaffLauncher-APK-v1.9.7
           path: app/build/outputs/apk/debug/*.apk
           retention-days: 30
