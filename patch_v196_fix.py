@@ -1,7 +1,7 @@
 import os,re,sys
 mode=sys.argv[1] if len(sys.argv)>1 else "post"
 R=sys.argv[2] if len(sys.argv)>2 else "."
-rw=lambda rel,fn:open(os.path.join(R,rel),"w",encoding="utf-8").write(fn(open(os.path.join(R,rel),encoding="utf-8").read()))
+rw=lambda rel,fn:(lambda p,t:open(p,"w",encoding="utf-8").write(fn(t)))(os.path.join(R,rel),open(os.path.join(R,rel),encoding="utf-8").read())
 pre=lambda:(
 rw("patch_v192.py",lambda s:s.replace(r"r'function exportRecordsCsv\(\)\s*\{.*?\n\}'",r"r'function exportRecordsCsv\(\)[^\n]+'").replace(r"r'async function pollChatFromGoogle\(silent\)\s*\{.*?\n\}'",r"r'async function pollChatFromGoogle\(silent\)[^\n]+'")),
 rw("patch_v194c.py",lambda s:s.replace("s=sp(s,'function renderShi',');\\n}',n)","s=sp(s,'function renderShi','\\n',n+'\\n')")),
