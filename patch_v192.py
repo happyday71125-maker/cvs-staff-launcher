@@ -291,7 +291,7 @@ function confirmAllBriefing() {
 
     s = sub_once(
         s,
-        r'function exportRecordsCsv\(\)\s*\{.*?notify\(`CSV 파일\(\$\{fileName\}\) 다운로드 완료`\);\s*\}',
+        r'function exportRecordsCsv\(\)\s*\{.*?\n\}',
         '''function exportRecordsCsv() {
   const month = document.getElementById("recMonth").value || todayStr().slice(0, 7);
   const adminFlag = isAdmin();
