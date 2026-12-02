@@ -12,14 +12,14 @@ def sub_once(text, pattern, repl, label):
 def patch_build_gradle():
     p = os.path.join(ROOT, "app/build.gradle")
     s = open(p, encoding="utf-8").read()
-    s = re.sub(r"versionCode\s+\d+", "versionCode 15", s)
-    s = re.sub(r'versionName\s+"[^"]+"', 'versionName "1.9.2"', s)
+    s = re.sub(r"versionCode\s+\d+", "versionCode 16", s)
+    s = re.sub(r'versionName\s+"[^"]+"', 'versionName "1.9.3"', s)
     open(p, "w", encoding="utf-8").write(s)
 
 def patch_main_activity():
     p = os.path.join(ROOT, "app/src/main/java/com/cvs/stafflauncher/MainActivity.kt")
     s = open(p, encoding="utf-8").read()
-    s = re.sub(r'"1\.\d+\.\d+ \(Build \d+\)"', '"1.9.2 (Build 15)"', s)
+    s = re.sub(r'"1\.\d+\.\d+ \(Build \d+\)"', '"1.9.3 (Build 16)"', s)
 
     if "ui_prefs" not in s:
         s = sub_once(
@@ -83,7 +83,7 @@ def patch_index_html():
     if "recIncludeEditHistory" in s:
         return
 
-    s = re.sub(r'Web Preview 1\.\d+\.\d+', 'Web Preview 1.9.2', s)
+    s = re.sub(r'Web Preview 1\.\d+\.\d+', 'Web Preview 1.9.3', s)
 
     s = sub_once(
         s,
@@ -145,8 +145,12 @@ def patch_index_html():
 
     s = sub_once(
         s,
-        r'(<section id="screen-sync" class="screen">.*?<div class="page-header">.*?</div>)',
-        r'''\1
+        r'<section id="screen-sync" class="screen">.*?<div class="page-header">.*?</div>',
+        '''<section id="screen-sync" class="screen">
+  <div class="page-header">
+    <h2 class="page-title">⚙️ 일반 설정 · 구글 연동</h2>
+    <button class="btn btn-gray" onclick="go('home')">홈으로</button>
+  </div>
   <div class="card" style="border:1.5px solid #86EFAC;background:#F0FDF4;">
     <h3 style="margin-top:0;">🔍 화면 · 글자 크기 조절 (기기 호환성 설정)</h3>
     <p style="font-size:12.5px;color:#166534;margin:0 0 10px;">
