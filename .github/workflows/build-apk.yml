@@ -185,12 +185,14 @@ jobs:
         run: python3 patch_v270.py . 
       - name: Apply v2.8.0 Handover Edit & 7d Auto-Hide Patch
         run: python3 patch_v280.py .
+      - name: Apply v2.9.0 Patch
+        run: python3 patch_v290.py .
       - name: Build Debug APK
         run: gradle assembleDebug --stacktrace
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CvsStaffLauncher-APK-v2.8.0
+          name: CvsStaffLauncher-APK-v2.9.0
           path: app/build/outputs/apk/debug/*.apk
           retention-days: 30
