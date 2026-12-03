@@ -176,14 +176,16 @@ jobs:
       - name: Apply v2.3.0 Modern UI Patch
         run: python3 patch_v230.py .
       - name: Apply v2.4.0 Subscreen UX Patch
-        run: python3 patch_v240.py .
-
+        run: python3 patch_v240.py  .
+      - name: Apply v2.5.0 Flagship UX Patch
+        run: python3 patch_v250.py .
+      
       - name: Build Debug APK
         run: gradle assembleDebug --stacktrace
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CvsStaffLauncher-APK-v2.4.0
+          name: CvsStaffLauncher-APK-v2.5.0
           path: app/build/outputs/apk/debug/*.apk
           retention-days: 30
