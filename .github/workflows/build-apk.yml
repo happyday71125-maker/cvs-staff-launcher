@@ -191,13 +191,15 @@ jobs:
         run: python3 patch_v291.py .
       - name: Apply v2.9.2 Ghost Alarm Purge Fix
         run: python3 patch_v292.py .
-
+      - name: Apply v3.0.0 Patch
+        run: python3 patch_v300.py .
+        
       - name: Build Debug APK
         run: gradle assembleDebug --stacktrace
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CvsStaffLauncher-APK-v2.9.2
+          name: CvsStaffLauncher-APK-v3.0.0
           path: app/build/outputs/apk/debug/*.apk
           retention-days: 30
