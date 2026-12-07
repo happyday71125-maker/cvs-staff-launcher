@@ -20,7 +20,7 @@ old_res = """        if (result.resultCode == Activity.RESULT_OK) {
             } else if (cameraPhotoUri != null) {
                 results = arrayOf(cameraPhotoUri!!)
             }
-        }""
+        }"""
 
 new_res = """        if (result.resultCode == Activity.RESULT_OK) {
             val clipData = result.data?.clipData
