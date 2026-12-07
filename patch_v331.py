@@ -59,7 +59,7 @@ new_gal = """        val galleryIntent = Intent(Intent.ACTION_GET_CONTENT).apply
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "image/*"
             if (allowMultiple) putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-        }""
+        }"""
 assert old_gal in m, "galleryIntent block not found"
 m = m.replace(old_gal, new_gal, 1)
 
